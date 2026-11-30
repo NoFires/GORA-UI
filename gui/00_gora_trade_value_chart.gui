@@ -1,4 +1,4 @@
-﻿# Market panel compact charts: unified 144x112 scrollable legend with soft edge fade.
+﻿# Market panel compact charts: unified 150x112 scrollable legend with soft edge fade.
 # Victorian antique patina & 1px dark seams are handled globally by gfx/FX/pdxgui_piechart.shader
 # and gfx/FX/pdxgui_treemapchart.shader for both Pie and Treemap views without per-widget overlays.
 types market_panel {
@@ -72,25 +72,25 @@ types market_panel {
 	type gora_trade_value_chart = gora_market_chart {
 		blockoverride "labels" {
 			widget = {
-				size = { 144 112 }
+				size = { 150 112 }
 				parentanchor = vcenter
 
 				scrollarea = {
-					size = { 144 112 }
+					size = { 150 112 }
 					scrollbarpolicy_horizontal = always_off
 					alwaystransparent = no
 
 					scrollwidget = {
 						fixedgridbox = {
 							addrow = 28
-							addcolumn = 128
+							addcolumn = 134
 							flipdirection = yes
 							datamodel_wrap = 1
 							block "datamodel" {}
 
 							item = {
 								widget = {
-									size = { 128 28 }
+									size = { 134 28 }
 									block "tooltip" {}
 									block "pie_item_goto_button" {}
 
@@ -102,16 +102,16 @@ types market_panel {
 									}
 									textbox = {
 										position = { 9 2 }
-										size = { 47 24 }
+										size = { 62 24 }
 										align = left|nobaseline
 										fontsize = 14
-										fontsize_min = 11
+										fontsize_min = 10
 										elide = right
 										block "rightside1_info" {}
 									}
 									textbox = {
-										position = { 58 2 }
-										size = { 67 24 }
+										position = { 72 2 }
+										size = { 59 24 }
 										align = right|nobaseline
 										fontsize = 13
 										fontsize_min = 10
@@ -130,7 +130,7 @@ types market_panel {
 				# Soft top/bottom fade to cushion mid-scroll edge clipping
 				icon = {
 					parentanchor = top|left
-					size = { 128 8 }
+					size = { 134 8 }
 					texture = "gfx/interface/backgrounds/dark_area.dds"
 					alpha = 0.35
 					alwaystransparent = yes
@@ -143,7 +143,7 @@ types market_panel {
 				}
 				icon = {
 					parentanchor = bottom|left
-					size = { 128 8 }
+					size = { 134 8 }
 					texture = "gfx/interface/backgrounds/dark_area.dds"
 					alpha = 0.35
 					alwaystransparent = yes

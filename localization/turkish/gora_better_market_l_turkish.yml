@@ -2,7 +2,7 @@
  # GORA UI — Better Market panel strings.
 
  MARKET_BALANCE_MMP:0              "#title Denge:#variable @money![Market.GetBalance|D+=]#!#!"
- MARKET_GDP:0                      "#title GSYİH:#variable @money! [Market.GetMarketGDPValue|*v2]"
+ MARKET_GDP:0                      "#title GSYİH:#variable @money! [Market.GetMarketGDPValue|*v2]#!#!"
  MARKET_GDP_HEADER_TOOLTIP:0       "#header Pazar GSYİH'si#!\nGayri Safi Yurt İçi Hasıla: #variable @money![Market.GetMarketGDPValue|*v2]#!"
  MARKET_CONSTRUCTION_EXPENSES_HEADER:0 "#negative_value @money!-[GetPlayer.GetConstructionGoodsExpenses|1K]#!"
 

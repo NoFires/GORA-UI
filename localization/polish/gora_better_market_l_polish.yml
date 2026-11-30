@@ -4,7 +4,7 @@
 
  # ── Header summary widgets ────────────────────────────────────────────
  MARKET_BALANCE_MMP:0              "#title Balance:#variable @money![Market.GetBalance|D+=]#!#!"
- MARKET_GDP:0                      "#title GDP:#variable @money! [Market.GetMarketGDPValue|*v2]"
+ MARKET_GDP:0                      "#title GDP:#variable @money! [Market.GetMarketGDPValue|*v2]#!#!"
  MARKET_GDP_HEADER_TOOLTIP:0       "#header Market GDP#!\nGross Domestic Product: #variable @money![Market.GetMarketGDPValue|*v2]#!"
  MARKET_CONSTRUCTION_EXPENSES_HEADER:0 "#negative_value @money!-[GetPlayer.GetConstructionGoodsExpenses|1K]#!"
 

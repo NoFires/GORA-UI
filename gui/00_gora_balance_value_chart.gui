@@ -4,11 +4,11 @@ types market_panel {
 	type gora_balance_value_chart = gora_market_chart {
 		blockoverride "labels" {
 			widget = {
-				size = { 144 112 }
+				size = { 150 112 }
 				parentanchor = vcenter
 
 				scrollarea = {
-					size = { 144 112 }
+					size = { 150 112 }
 					scrollbarpolicy_horizontal = always_off
 					alwaystransparent = no
 
@@ -21,7 +21,7 @@ types market_panel {
 
 							item = {
 								widget = {
-									size = { 128 28 }
+									size = { 134 28 }
 									block "gora_balance_row_visibility" {}
 									block "tooltip" {}
 									block "pie_item_goto_button" {}
@@ -34,16 +34,16 @@ types market_panel {
 									}
 									textbox = {
 										position = { 9 2 }
-										size = { 57 24 }
+										size = { 60 24 }
 										align = left|nobaseline
 										fontsize = 14
-										fontsize_min = 11
+										fontsize_min = 10
 										elide = right
 										block "rightside1_info" {}
 									}
 									textbox = {
-										position = { 66 2 }
-										size = { 59 24 }
+										position = { 70 2 }
+										size = { 61 24 }
 										align = right|nobaseline
 										fontsize = 13
 										fontsize_min = 10
@@ -62,7 +62,7 @@ types market_panel {
 				# Soft top/bottom fade to cushion mid-scroll edge clipping
 				icon = {
 					parentanchor = top|left
-					size = { 128 8 }
+					size = { 134 8 }
 					texture = "gfx/interface/backgrounds/dark_area.dds"
 					alpha = 0.35
 					alwaystransparent = yes
@@ -75,7 +75,7 @@ types market_panel {
 				}
 				icon = {
 					parentanchor = bottom|left
-					size = { 128 8 }
+					size = { 134 8 }
 					texture = "gfx/interface/backgrounds/dark_area.dds"
 					alpha = 0.35
 					alwaystransparent = yes

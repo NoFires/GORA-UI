@@ -13,8 +13,9 @@
 #   (1) Export/import charts with quantity and monetary value in scrollable rows
 #       priced at Goods.GetWorldMarketBasePrice.
 #   (2) Second chart row: supply surplus/deficit, valued at local Goods.GetMarketPrice.
-#   (3) Header statistics (balance / GDP / construction expenses) via
-#       blockoverride "header_texts".
+#   (3) Market summary KPI ribbon (balance / GDP / trade surplus / trade
+#       capacity / construction expenses) placed full-width below tab_buttons
+#       in fixed_top so it never collides with header arch buttons.
 #   (4) Bulk-tariff button strip; widgets live in gui/gora_tariff_widgets.gui,
 #       behavior in common/scripted_guis/gora_tariffs_scripted_guis.txt.
 #   (5) trade_partners_charts hookup (gui/0_trade_partners_market_panel.gui).
@@ -234,136 +235,26 @@ types market_panel
 		blockoverride "header_texts" {
 			flowcontainer = {
 				parentanchor = center
-				direction = vertical
-				spacing = 2
 
-				# Top row: market flag + name.
 				flowcontainer = {
-					parentanchor = hcenter
-
-					flowcontainer = {
-						parentanchor = vcenter
-						margin_right = 15
-						market_flag = {}
-					}
-
-					textbox = {
-						using = header_font_fancy
-						using = header_font_fancy_size
-						raw_text = "[LabelingHelper.CapitalizeOnlyFirst(Market.GetNameNoFormatting)]"
-						align = hcenter|nobaseline
-						autoresize = yes
-						maximumsize = { 332 70 }
-						multiline = yes
-						fontsize_min = 17
-						default_format = "#header"
-
-						tooltipwidget = {
-							FancyTooltip_Market = {}
-						}
-					}
+					parentanchor = vcenter
+					margin_right = 15
+					market_flag = {}
 				}
 
-				# Bottom row: balance / GDP / trade surplus.
-				flowcontainer = {
-					parentanchor = hcenter
-					spacing = 4
+				textbox = {
+					using = header_font_fancy
+					using = header_font_fancy_size
+					raw_text = "[LabelingHelper.CapitalizeOnlyFirst(Market.GetNameNoFormatting)]"
+					align = hcenter|nobaseline
+					autoresize = yes
+					maximumsize = { 332 70 }
+					multiline = yes
+					fontsize_min = 17
+					default_format = "#header"
 
-					widget = {
-						size = { 126 24 }
-						tooltip = "[Market.GetBalanceDesc]"
-
-						textbox = {
-							text = "MARKET_BALANCE_MMP"
-							parentanchor = center
-							align = center|vcenter
-							autoresize = yes
-							fontsize_min = 9
-						}
-					}
-
-					vertical_divider = {}
-
-					widget = {
-						size = { 122 24 }
-						tooltip = "MARKET_GDP_HEADER_TOOLTIP"
-
-						textbox = {
-							text = "MARKET_GDP"
-							parentanchor = center
-							align = center|vcenter
-							autoresize = yes
-							fontsize_min = 9
-						}
-					}
-
-					vertical_divider = {}
-
-					widget = {
-						size = { 68 24 }
-						visible = "[GreaterThan_CFixedPoint(Market.GetTradeSurplus,'(CFixedPoint)-1')]"
-						tooltip = "TRADE_SURPLUS_TOOLTIP"
-
-						textbox = {
-							raw_text = "@market_balance! [Market.GetTradeSurplus|=v%0]"
-							parentanchor = center
-							align = center|vcenter
-							autoresize = yes
-							fontsize_min = 9
-						}
-					}
-
-					vertical_divider = {}
-
-					widget = {
-						size = { 56 24 }
-						visible = "[GreaterThan_int32(MarketPanel.GetMarket.GetTradeCapacity, '(int32)0')]"
-						tooltip = "[MarketPanel.GetMarket.GetTradeCapacityDesc]"
-
-						icon = {
-							size = { 16 16 }
-							position = { 2 0 }
-							parentanchor = vcenter
-							texture = "gfx/interface/icons/trade_icons/trade_potential.dds"
-						}
-
-						textbox = {
-							raw_text = "[MarketPanel.GetMarket.GetTradeCapacityBalance|+=]"
-							position = { 20 0 }
-							parentanchor = vcenter
-							align = left|vcenter
-							autoresize = yes
-							fontsize_min = 9
-						}
-					}
-
-					vertical_divider = {}
-
-					widget = {
-						size = { 74 24 }
-						datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
-						using = tooltip_above
-
-						tooltipwidget = {
-							market_construction_goods_price_tooltip = {}
-						}
-
-						icon = {
-							texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
-							size = { 15 15 }
-							position = { 1 0 }
-							parentanchor = vcenter
-						}
-
-						textbox = {
-							text = "MARKET_CONSTRUCTION_EXPENSES_HEADER"
-							alpha = "[TransparentIfZero(Country.GetConstructionGoodsExpenses)]"
-							position = { 17 0 }
-							parentanchor = vcenter
-							align = left|vcenter
-							autoresize = yes
-							fontsize_min = 8
-						}
+					tooltipwidget = {
+						FancyTooltip_Market = {}
 					}
 				}
 			}
@@ -457,6 +348,184 @@ types market_panel
 				}
 				blockoverride "fourth_button_selected" {
 					text = "MARKET_PANEL_STATES_TAB_LABEL_BOLD"
+				}
+			}
+
+			### GORA UI+ — Market summary KPI ribbon (full panel width, zero header-arch overlap)
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = fixed
+				margin = { 12 4 }
+
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = fixed
+					minimumsize = { -1 30 }
+					maximumsize = { -1 30 }
+					margin = { 8 0 }
+
+					background = {
+						using = entry_bg_simple
+					}
+
+					expand = {}
+
+					# 1. Market Balance
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						layoutpolicy_vertical = expanding
+						tooltip = "[Market.GetBalanceDesc]"
+
+						textbox = {
+							text = "MARKET_BALANCE_MMP"
+							autoresize = yes
+							max_width = 146
+							align = left|nobaseline
+							fontsize = 14
+							fontsize_min = 10
+							elide = right
+						}
+					}
+
+					expand = {}
+
+					vertical_divider = {
+						blockoverride "size" {
+							size = { 2 18 }
+						}
+					}
+
+					expand = {}
+
+					# 2. Market GDP
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						layoutpolicy_vertical = expanding
+						tooltip = "MARKET_GDP_HEADER_TOOLTIP"
+
+						textbox = {
+							text = "MARKET_GDP"
+							autoresize = yes
+							max_width = 138
+							align = left|nobaseline
+							fontsize = 14
+							fontsize_min = 10
+							elide = right
+						}
+					}
+
+					expand = {}
+
+					vertical_divider = {
+						visible = "[GreaterThan_CFixedPoint(Market.GetTradeSurplus,'(CFixedPoint)-1')]"
+						blockoverride "size" {
+							size = { 2 18 }
+						}
+					}
+
+					expand = {
+						visible = "[GreaterThan_CFixedPoint(Market.GetTradeSurplus,'(CFixedPoint)-1')]"
+					}
+
+					# 3. Trade Surplus %
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						layoutpolicy_vertical = expanding
+						visible = "[GreaterThan_CFixedPoint(Market.GetTradeSurplus,'(CFixedPoint)-1')]"
+						tooltip = "TRADE_SURPLUS_TOOLTIP"
+
+						textbox = {
+							raw_text = "@market_balance! [Market.GetTradeSurplus|=v%0]"
+							autoresize = yes
+							max_width = 90
+							align = left|nobaseline
+							fontsize = 14
+							fontsize_min = 10
+							elide = right
+						}
+					}
+
+					expand = {
+						visible = "[GreaterThan_CFixedPoint(Market.GetTradeSurplus,'(CFixedPoint)-1')]"
+					}
+
+					vertical_divider = {
+						visible = "[GreaterThan_int32(MarketPanel.GetMarket.GetTradeCapacity, '(int32)0')]"
+						blockoverride "size" {
+							size = { 2 18 }
+						}
+					}
+
+					expand = {
+						visible = "[GreaterThan_int32(MarketPanel.GetMarket.GetTradeCapacity, '(int32)0')]"
+					}
+
+					# 4. Trade Capacity Balance
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						layoutpolicy_vertical = expanding
+						visible = "[GreaterThan_int32(MarketPanel.GetMarket.GetTradeCapacity, '(int32)0')]"
+						tooltip = "[MarketPanel.GetMarket.GetTradeCapacityDesc]"
+						spacing = 4
+
+						icon = {
+							size = { 17 17 }
+							texture = "gfx/interface/icons/trade_icons/trade_potential.dds"
+						}
+
+						textbox = {
+							raw_text = "[MarketPanel.GetMarket.GetTradeCapacityBalance|+=]"
+							autoresize = yes
+							max_width = 58
+							align = left|nobaseline
+							fontsize = 14
+							fontsize_min = 10
+							elide = right
+						}
+					}
+
+					expand = {
+						visible = "[GreaterThan_int32(MarketPanel.GetMarket.GetTradeCapacity, '(int32)0')]"
+					}
+
+					vertical_divider = {
+						blockoverride "size" {
+							size = { 2 18 }
+						}
+					}
+
+					expand = {}
+
+					# 5. Construction Goods Expenses
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						layoutpolicy_vertical = expanding
+						datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
+						using = tooltip_below
+						spacing = 4
+
+						tooltipwidget = {
+							market_construction_goods_price_tooltip = {}
+						}
+
+						icon = {
+							texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
+							size = { 16 16 }
+						}
+
+						textbox = {
+							text = "MARKET_CONSTRUCTION_EXPENSES_HEADER"
+							alpha = "[TransparentIfZero(Country.GetConstructionGoodsExpenses)]"
+							autoresize = yes
+							max_width = 86
+							align = left|nobaseline
+							fontsize = 14
+							fontsize_min = 10
+							elide = right
+						}
+					}
+
+					expand = {}
 				}
 			}
 			
@@ -823,7 +892,7 @@ types market_panel
 							}
 
 							blockoverride "rightside1_info" {
-								text = "[Goods.GetTextIcon] [Market.GetExportedAmount(Goods.Self)|vD]"
+								raw_text = "[Goods.GetTextIcon] [Market.GetExportedAmount(Goods.Self)|vD]"
 							}
 
 							blockoverride "rightside2_info" {
@@ -870,7 +939,7 @@ types market_panel
 							}
 
 							blockoverride "rightside1_info" {
-								text = "[Goods.GetTextIcon] [Market.GetImportedAmount(Goods.Self)|vD]"
+								raw_text = "[Goods.GetTextIcon] [Market.GetImportedAmount(Goods.Self)|vD]"
 							}
 
 							blockoverride "rightside2_info" {

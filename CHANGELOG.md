@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.4] - 2026-11-30
+
+- Fixed Market Trade tab Export & Import chart legend quantities truncating with `...` before the `K`/`M` suffix by widening the unified chart legend across all 6 market cards (`144px` -> `150px`, row `128px` -> `134px`) and expanding the Export/Import quantity column from `47px` to `62px` (`gui/00_gora_trade_value_chart.gui`, `gui/00_gora_balance_value_chart.gui`, `gui/00_trade_partners_charts.gui`).
+- Moved the 5-metric Market header summary (Balance, GDP, Trade Surplus, Trade Capacity, Construction Expenses) out of the cramped arched title header into a dedicated full-width (`600px`) KPI bar directly below the tab strip in `fixed_top` (`gui/00_gora_market_panel.gui`), with proportional spacing, crisp vertical dividers, and hard `max_width` / `fontsize_min` guards so late-game figures never overlap each other or header buttons.
+- Closed the missing `#!#!` formatting tags on `MARKET_GDP` across all 11 localization files (`localization/*/gora_better_market_l_*.yml`).
+
 ## [1.4.3] - 2026-11-29
 
 - Fixed Pop Acceptance & Culture pie/treemap charts in the Society panel (`gui/0_gora_society_panel.gui`) leaving an inner gap around their decorative bronze frames by sizing the charts via `blockoverride "piechartsize"` (`150x150`) instead of stretching the outer container.
