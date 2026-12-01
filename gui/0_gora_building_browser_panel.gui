@@ -2056,6 +2056,9 @@ types gora_building_browser_panel {
 								}
 							}
 						}
+
+						# BULK ACTIONS FOR FILTERED BUILDINGS (1.15.3)
+						building_browser_bulk_actions_line = {}
 					}
 
 					# CHARTS + SPREADSHEET
@@ -2357,6 +2360,7 @@ types gora_building_browser_panel {
 
 			flowcontainer = {
 				direction = vertical
+				margin_bottom = 8
 
 				background = {
 					using = dropdown_background
@@ -2403,7 +2407,7 @@ types gora_building_browser_panel {
 				flowcontainer = {
 					visible = "[Not(GetVariableSystem.Exists( 'compact_building_browser_filters' ))]" # Flipped to show by default
 					parentanchor = hcenter
-					margin_bottom = 10
+					margin_bottom = 4
 					margin_top = 5
 					direction = vertical
 					minimumsize = { @panel_width_plus_14 -1 }
@@ -3032,6 +3036,16 @@ types gora_building_browser_panel {
 						}
 					}
 				}
+
+				# BULK ACTIONS FOR FILTERED BUILDINGS (1.15.3)
+				building_browser_bulk_actions_line = {
+					visible = "[Not(GetVariableSystem.Exists( 'compact_building_browser_filters' ))]"
+					parentanchor = hcenter
+
+					blockoverride "bulk_line_size" {
+						size = { @panel_width 38 }
+					}
+				}
 			}
 
 			# SORT BUTTONS
@@ -3102,7 +3116,10 @@ types gora_building_browser_panel {
 								#visible = "[BuildingBrowserBuildingTypeItem.BuildingBrowserBuildingTypeItem.ExistsIn(GetPlayer.Self)]" # todo - PRCAL-36023
 							}
 
-							
+							buildings_production_method_item_potential = {
+								#visible = "[And(Not(BuildingBrowserBuildingTypeItem.BuildingBrowserBuildingTypeItem.ExistsIn(GetPlayer.Self)), BuildingBrowserBuildingTypeItem.BuildingBrowserBuildingTypeItem.IsPotentialIn(GetPlayer.Self))]" # todo - PRCAL-36023
+								visible = no
+							}
 						}
 					}
 				}

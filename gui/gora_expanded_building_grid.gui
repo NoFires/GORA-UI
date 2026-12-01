@@ -517,6 +517,7 @@ types building_item_types
 		button  = {
 			onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 			onrightclick = "[RightClickMenuManager.ShowForBuilding(Building.AccessSelf)]"
+			tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 			tooltipwidget = {
 				FancyTooltip_Building = {}
 			}
@@ -694,7 +695,7 @@ types building_item_types
 						}			  
 		
 						  building_privatize_toggle = {
-							visible = "[IsValid( Building.TogglePrivatization )]"
+							visible = "[And(Or( IsPotential( Building.TogglePrivatization ), Building.CanBePrivatized), Not(Building.GetBuildingType.HasCountryMonopoly))]"
 						    size = {29 29}
 							parentanchor = right
 						    }

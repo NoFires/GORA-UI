@@ -209,9 +209,12 @@ types gora_state_buildings_with_cmf {
 						button_icon_round_action = {
 							size = { 32 32 }
 							parentanchor = vcenter
-							tooltip = "[StatesPanel.AccessBuilding('building_railway').GetQueueConstructionTooltip]"
-							enabled = "[IsValid( StatesPanel.AccessBuilding('building_railway').QueueConstruction )]"
-							onclick = "[Execute( StatesPanel.AccessBuilding('building_railway').QueueConstruction )]"
+							datacontext = "[StatesPanel.AccessBuilding('building_railway')]"
+							tooltip = "[Building.GetQueueConstructionTooltip]"
+							tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
+							enabled = "[IsValid( Building.QueueConstruction )]"
+							onclick = "[Execute( Building.QueueConstruction )]"
+							onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 
 							blockoverride "icon" {
 								texture = "gfx/interface/icons/state_status_icons/state_infrastructure.dds"
@@ -252,9 +255,12 @@ types gora_state_buildings_with_cmf {
 						button_icon_round_action = {
 							size = { 32 32 }
 							parentanchor = vcenter
-							tooltip = "[StatesPanel.AccessBuilding('building_government_administration').GetQueueConstructionTooltip]"
-							enabled = "[IsValid( StatesPanel.AccessBuilding('building_government_administration').QueueConstruction )]"
-							onclick = "[Execute( StatesPanel.AccessBuilding('building_government_administration').QueueConstruction )]"
+							datacontext = "[StatesPanel.AccessBuilding('building_government_administration')]"
+							tooltip = "[Building.GetQueueConstructionTooltip]"
+							tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
+							enabled = "[IsValid( Building.QueueConstruction )]"
+							onclick = "[Execute( Building.QueueConstruction )]"
+							onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 
 							blockoverride "icon" {
 								texture = "gfx/interface/icons/state_status_icons/state_tax_capacity.dds"
@@ -395,6 +401,7 @@ types gora_state_buildings_with_cmf {
 				expanded_building_grid_header_building_item = {
 					datacontext = "[StatesPanel.AccessBuilding('building_urban_center')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}

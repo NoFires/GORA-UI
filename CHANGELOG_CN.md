@@ -1,5 +1,15 @@
 # 更新日志
 
+## [1.4.5] - 2026-12-01
+
+- 全面适配 Victoria 3 `1.15.3 (Ivan-Chai)` 更新：
+  - 建筑浏览器（`gui/0_gora_building_browser_panel.gui`）：在标准与紧凑视图中补齐 1.15.3 新增的批量操作行（`building_browser_bulk_actions_line`，支持批量私有化/始终私有化/补贴/自动扩建），并保留 GORA 轻工业/重工业/军工行业筛选。
+  - 建造队列（`gui/0_gora_construction_queue.gui`）：将筛选区同步为 1.15.3 新版 `building_browser_filter_line`（地区/建筑组/整合状态/资金来源）并接入清空已筛选队列按钮（`ClearFilteredConstructionQueue`），完整保留 GORA 一键补建与零级基建快捷栏。
+  - 市场面板（`gui/00_gora_market_panel.gui`）：恢复原版第 5 页签「海峡」（`straits` / `market_panel_straits_content`）及世界市场贸易空状态提示。
+  - 州概览、人口与州建筑面板（`gui/00_mog_bso_ui_state_overview_panel.gui`、`gui/0_gora_states_panel.gui`、`gui/000_gora_states_panel_buildings.gui`、`gui/gora_expanded_building_grid.gui`）：为快捷建造按钮补齐 1.15.3 右键建造数量菜单及提示避让，同步扩展建筑网格私有化按钮可见条件与 1.15.3 文化社区卡片排版。
+- 清理冗余/已被原版整合的文件：移除 `gui/00_nuanced_charts_company_panel.gui`（原版已整合，直接继承 1.15.3 公司面板）与完全被 BSO 遮蔽的 `gui/0_gora_state_panel_overview.gui`。
+- 在 `reference.md` 补充 GORA UI+ 覆写的全部原版文件清单，并新增 `.gitignore` 忽略本地工具与缓存目录。
+
 ## [1.4.4] - 2026-11-30
 
 - 修复市场贸易页出口/进口图表中数量列过窄导致 `K`/`M` 单位被截断为 `...` 的问题：将 6 张市场图表右侧图例区统一由 `144px` 扩宽至 `150px`（单行 `128px` -> `134px`），出口/进口数量列由 `47px` 扩宽至 `62px`（`gui/00_gora_trade_value_chart.gui`、`gui/00_gora_balance_value_chart.gui`、`gui/00_trade_partners_charts.gui`）。

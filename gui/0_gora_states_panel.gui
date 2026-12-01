@@ -245,33 +245,37 @@ types gora_state_panel_types
 							widget = {
 								size = { 180 40 }
 								widget = {
-									parentanchor = center
 									size = { 170 35 }
+									parentanchor = center
+									using = tooltip_se
+
 									background = {
 										using = entry_bg_simple
-									}
-									textbox = {
-										parentanchor = left|vcenter
-										autoresize = yes
-										align = nobaseline
-										max_width = 165
-										fontsize_min = 14
-										elide = right
-										text = "[CulturalCommunity.GetCulture.GetNameNoFormatting|v]"
-										position = { 10 0 }
-									}
-
-									textbox = {
-										visible = "[NotZero_CFixedPoint(CulturalCommunity.GetLocalAcceptanceDifference)]"
-										parentanchor = right|vcenter
-										autoresize = yes
-										align = nobaseline
-										text = "[CulturalCommunity.GetLocalAcceptanceDifference|+=0]"
-										position = { -10 0 }
 									}
 
 									tooltipwidget = {
 										FancyTooltip_CulturalCommunity = {}
+									}
+
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 5
+										margin = { 10 0 }
+
+										textbox = {
+											layoutpolicy_horizontal = expanding
+											size = { 0 20 }
+											align = nobaseline
+											using = elide_fontsize_min
+											text = "[CulturalCommunity.GetCulture.GetNameNoFormatting|v]"
+										}
+
+										textbox = {
+											visible = "[NotZero_CFixedPoint(CulturalCommunity.GetLocalAcceptanceDifference)]"
+											autoresize = yes
+											align = nobaseline
+											text = "[CulturalCommunity.GetLocalAcceptanceDifference|+=0]"
+										}
 									}
 								}
 							}

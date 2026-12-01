@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.5] - 2026-12-01
+
+- Adapted GORA UI+ to Victoria 3 1.15.3 (Ivan-Chai):
+  - Building Browser (`gui/0_gora_building_browser_panel.gui`): restored the 1.15.3 Bulk Actions row (`building_browser_bulk_actions_line` for bulk privatization / always-privatize / subsidies / auto-expand) in both standard and compact views while preserving GORA's Light/Heavy/Military sector filter.
+  - Construction Queue (`gui/0_gora_construction_queue.gui`): synced filters to the 1.15.3 `building_browser_filter_line` layout (Location, Building Group, Incorporation, Funding) and added the 1.15.3 Clear Filtered Queue button (`ConstructionPanel.ClearFilteredConstructionQueue`) while keeping GORA's Less-Clicks quick-build actions.
+  - Market Panel (`gui/00_gora_market_panel.gui`): restored the 5th **Straits** tab (`MARKET_PANEL_STRAITS_TAB_LABEL` / `market_panel_straits_content`) and the World Market Trade `empty_state` banner.
+  - State Overview, Population & Buildings (`gui/00_mog_bso_ui_state_overview_panel.gui`, `gui/0_gora_states_panel.gui`, `gui/000_gora_states_panel_buildings.gui`, `gui/gora_expanded_building_grid.gui`): added 1.15.3 right-click Construction Amount Menu support & tooltip guards on state quick-build buttons, aligned grid privatization toggle visibility with Always Privatize, and updated Cultural Community cards to vanilla 1.15.3 `hbox` layout.
+- Removed obsolete/shadowed files: dropped `gui/00_nuanced_charts_company_panel.gui` (Nuanced Charts+ is now integrated into the base game, restoring vanilla 1.15.3 company prosperity UI natively) and `gui/0_gora_state_panel_overview.gui` (fully shadowed by BSO's `00_mog_bso_ui_state_overview_panel.gui`).
+- Documented the complete vanilla file override inventory in `reference.md` and added `.gitignore` to keep local agent/cache directories out of Git.
+
 ## [1.4.4] - 2026-11-30
 
 - Fixed Market Trade tab Export & Import chart legend quantities truncating with `...` before the `K`/`M` suffix by widening the unified chart legend across all 6 market cards (`144px` -> `150px`, row `128px` -> `134px`) and expanding the Export/Import quantity column from `47px` to `62px` (`gui/00_gora_trade_value_chart.gui`, `gui/00_gora_balance_value_chart.gui`, `gui/00_trade_partners_charts.gui`).

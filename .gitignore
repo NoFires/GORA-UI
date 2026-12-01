@@ -1,0 +1,7 @@
+# Local agent & tool artifacts (never commit)
+.agents/
+.omc/
+.gemini/
+__pycache__/
+*.py[cod]
+build/
