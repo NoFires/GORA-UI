@@ -76,10 +76,14 @@ types gora_state_buildings_with_cmf {
 
 		container = {
 			tooltip = "STATE_AVAILABLE_LABOR_TOOLTIP"
+			parentanchor = hcenter
 			minimumsize = { 520 -1 }
+			maximumsize = { 520 -1 }
 
 			flowcontainer = {
 				direction = vertical
+				parentanchor = left|vcenter
+				margin_left = 4
 
 				flowcontainer = {
 					spacing = 7
@@ -102,8 +106,7 @@ types gora_state_buildings_with_cmf {
 
 				flowcontainer = {
 					spacing = 7
-					parentanchor = right|vcenter
-					margin_right = 10
+					parentanchor = left
 
 					textbox = {
 						raw_text = "[concept_pop_qualifications]: "
@@ -183,7 +186,7 @@ types gora_state_buildings_with_cmf {
 			flowcontainer = {
 				parentanchor = hcenter|vcenter
 				direction = horizontal
-				spacing = 40
+				spacing = 24
 				ignoreinvisible = yes
 
 				### Infrastructure column
@@ -225,7 +228,7 @@ types gora_state_buildings_with_cmf {
 							parentanchor = vcenter
 							align = left|nobaseline
 							autoresize = yes
-							minimumsize = { 50 -1 }
+							minimumsize = { 44 -1 }
 							raw_text = "#tooltip:[State.GetTooltipTag],STATE_INFRASTRUCTURE_DESC [Subtract_CFixedPoint(State.GetInfrastructure, State.GetInfrastructureUsage)|0+=*]#!#!"
 							fontsize = 20
 						}
@@ -271,7 +274,7 @@ types gora_state_buildings_with_cmf {
 							parentanchor = vcenter
 							align = left|nobaseline
 							autoresize = yes
-							minimumsize = { 50 -1 }
+							minimumsize = { 44 -1 }
 							raw_text = "#tooltip:[State.GetTooltipTag],STATE_TAX_CAPACITY_DESC [Subtract_CFixedPoint(State.CalcTaxCapacity, State.CalcTaxCapacityUsage)|0+=*]#!#!"
 							fontsize = 20
 						}
@@ -283,30 +286,28 @@ types gora_state_buildings_with_cmf {
 		### Vanilla / CMF divider between labor container and local-goods grid
 		### (restored — was inadvertently dropped during an earlier refactor).
 		divider_clean = {
+			parentanchor = hcenter
 			maximumsize = { 520 -1 }
 		}
 
-		dynamicgridbox = {
+		flowcontainer = {
+			parentanchor = hcenter
+			wrap_count = 3
+			ignoreinvisible = yes
 			datamodel = "[StatesPanel.AccessLocalGoods]"
-			maximumsize = { 520 -1 }
-			minimumsize = { 520 25 }
-			datamodel_wrap = 3
-			flipdirection = yes
 
 			item = {
-				widget = {
-					# Match vanilla's Local Goods guard on the physical grid item so
-					# state transitions cannot leave a non-local or blank cell behind.
+				textbox = {
 					visible = "[Goods.IsLocal]"
-					size = { 170 25 }
-					textbox = {
-						size = { 170 25 }
-						raw_text = "STATE_BUILDING_TAB_LOCAL_GOODS_INFO"
-						align = center|nobaseline
+					minimumsize = { 170 25 }
+					maximumsize = { 170 25 }
+					raw_text = "STATE_BUILDING_TAB_LOCAL_GOODS_INFO"
+					align = center|nobaseline
+					elide = right
+					fontsize_min = 12
 
-						tooltipwidget = {
-							FancyTooltip_Goods = {}
-						}
+					tooltipwidget = {
+						FancyTooltip_Goods = {}
 					}
 				}
 			}

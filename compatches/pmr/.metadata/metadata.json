@@ -1,7 +1,7 @@
 {
   "name": "GORA UI+ × Production Method Rework Compat",
   "id": "3849636501",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "supported_game_version": "1.15.*",
   "short_description": "Compatibility patch for GORA UI+ and Production Method Rework.",
   "tags": [

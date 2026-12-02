@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.7] - 2026-12-03
+
+- **Companies Panel Visual Overhaul, Filter Linkage & Performance Fix** (`gui/0_gora_companies_panel.gui`, 11-language `localization/*/gora_companies_filter_l_*.yml`):
+  - Fixed `MakeScopeFlag` context error in Industry Coverage by switching to a pure-GUI two-phase generation indexer (`gora_cci_indexer` + `gora_cci_filter_indexer`), resolving both incorrect badge display on all tiles and dark tiles after closing and reopening the panel.
+  - Moved **Industry Coverage** directly above **Filters** under Not Yet Established Companies and linked it dynamically to all 4 filter rows (Visibility, Historical, Prestige Goods, Industry Rights) so toggling filters such as Historical Companies updates the grid immediately.
+  - Introduced clear 4-tier tile visual coding: gently dimmed with a compact 14x14 bottom-right corner emblem (+N multi-company pill) for Established coverage, full-bright with a warm antique-gold border for Establishable Now / active filter matches, unframed medium tone for locked candidates, and darkened for industries with no matching companies.
+  - Reclaimed vertical space and preserved Victorian immersion: moved the usage legend into a header `[i]` tooltip, embedded `Uncovered`, `Levels`, live `X / Y` ratio, compact/full view toggle (with responsiveness note in hover tooltip), and close-details button directly into section headers, collapsed the duplicate 58-icon Building Type filter grid by default, brightened all 5 filter labels, and added warm-gold active filter button frames.
+  - Polished the Industry Coverage hover tooltip: removed duplicate inline company icons, highlighted ready-to-establish companies with green checkmarks, synced Industry Charter rows with the filter, and added a 300px max-height scrollable list so long company lists (e.g. Logging Camps) scroll cleanly when locked.
+  - Fixed severe idle FPS drop on the Companies panel by unmounting the 3 nested charter-filter lists unless a specific building filter is active, unmounting the Global Ranking tab while on the default tab, adding `max_update_rate` backoff and `datamodel_reuse_widgets = yes`, and replacing rotating UV selection animations with static borders.
+- **State Panel Buildings Bottom Bar Fix** (`gui/000_gora_states_panel_buildings.gui`):
+  - Replaced the local-goods `dynamicgridbox` (which reserved blank cells for hidden non-local goods and broke Services/Transportation onto two misaligned rows) with a centered wrapping `flowcontainer` (`wrap_count = 3`, `ignoreinvisible = yes`), and tightened top labor row alignment and spacing.
+- **PMR Compatch Sync (v1.0.1)** (`compatches/pmr`, `tools/compatch_recipes.json`):
+  - Rebuilt **GORA UI+ × Production Method Rework Compat** (Workshop `3849636501`) with all Companies panel fixes, performance upgrades, and combined `gora_cci_industry_tile` visibility.
+
 ## [1.4.6] - 2026-12-02
 
 - **Dynamic Company Industry Coverage** (`gui/0_gora_companies_panel.gui`, 11-language `localization/*/gora_companies_filter_l_*.yml`):

@@ -277,26 +277,26 @@
             },
             {
               "action": "replace_line",
-              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "anchor": "visible = \"[EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)]\"",
               "occurrence": 1,
               "inline": [
-                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\""
               ]
             },
             {
               "action": "replace_line",
-              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "anchor": "visible = \"[EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)]\"",
               "occurrence": 1,
               "inline": [
-                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\""
               ]
             },
             {
               "action": "replace_line",
-              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "anchor": "visible = \"[EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)]\"",
               "occurrence": 1,
               "inline": [
-                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\""
               ]
             }
           ]
@@ -382,12 +382,12 @@
           "base": "gora",
           "ops": [
             {
-              "action": "insert_after",
-              "anchor": "datacontext = \"[MakeScopeFlag(BuildingType.GetKey)]\"",
+              "action": "replace_line",
+              "anchor": "visible = \"[Not(And(GetVariableSystem.Exists('gora_cci_uncovered_only'),",
+              "occurrence": 1,
               "inline": [
-                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
-              ],
-              "idempotent_marker": null
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Not(And(GetVariableSystem.Exists('gora_cci_uncovered_only'), And(GetVariableSystem.Exists('gora_cci_gen'), GetVariableSystem.HasValue(Concatenate('gora_cci_cov_', BuildingType.GetKey), GetVariableSystem.Get('gora_cci_gen'))))))]\"  # PMR"
+              ]
             }
           ]
         },
