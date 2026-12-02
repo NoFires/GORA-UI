@@ -1,0 +1,21 @@
+[h2]GORA UI+ × Production Method Rework — Compatibility Patch[/h2]
+
+Makes [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3724865565]GORA UI+[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819399957]Production Method Rework[/url] (PMR 0.4.0+) fully compatible on Victoria 3 1.15.*.
+
+[h2]What This Patch Fixes[/h2]
+[list]
+[*][b]Partial Type Override Only[/b]: Uses a single file (!gora_pmr.gui) that merges only the shared GUI types where GORA UI+ and PMR collide, letting all non-conflicting PMR screens (Company Culture wheel & board, Building Details retooling bars, Production Methods, HUD confirm popups) load natively.
+[*][b]Companies Panel[/b]: Preserves GORA UI+ Dynamic Company Industry Coverage, on-demand company optimization, charter rights filter, and building filter while hiding PMR's virtual retool buildings across every list and card.
+[*][b]Buildings Browser & State Buildings[/b]: Keeps PMR's Investments/Policies tab and Retool Government Levels buttons alongside GORA UI+'s Light/Heavy/Military sector filters, Expanded Building Grid (135x255 cards inside pmr_urb lists), and Victoria 3 1.15.3 Bulk Actions row.
+[*][b]Construction Queue & Panel[/b]: Keeps PMR's separate Private construction tab and hides duplicated pool/funding sections while preserving GORA UI+'s Less-Clicks quick-build buttons, zero-level infra bar, +/-10 page jumps, and Victoria 3 1.15.3 queue filters.
+[/list]
+
+[h2]Required Mods & Load Order[/h2]
+[list]
+[*]Subscribe and enable both [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3724865565]GORA UI+[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819399957]Production Method Rework[/url].
+[*]Place this patch below both mods in the launcher (its !gora_pmr.gui filename automatically sorts first in Victoria 3's GUI registry).
+[*]Multiplayer and Ironman save-safe (pure GUI patch).
+[/list]
+
+[h2]Source & Issue Tracker[/h2]
+https://github.com/NoFires/GORA-UI/tree/main/compatches/pmr

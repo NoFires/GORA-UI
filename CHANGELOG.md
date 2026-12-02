@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.6] - 2026-12-02
+
+- **Dynamic Company Industry Coverage** (`gui/0_gora_companies_panel.gui`, 11-language `localization/*/gora_companies_filter_l_*.yml`):
+  - Integrated a collapsible, lazy-mounted **Industry Coverage** grid directly below Established Companies on the Companies panel (zero idle CPU cost when collapsed or closed).
+  - Re-implemented cleanly with zero hardcoded building keys using `CompaniesPanel.GetAllBuildingTypes` + `MakeScopeFlag`/`Scope.GetFlagName`, so it works out of the box with **Tech & Res**, **Better Politics Mod**, **E&F**, **PMR**, and any overhaul that adds or edits buildings or companies.
+  - Supports left-click / Shift+click company filtering, right-click building context menus, clickable corner badges to open covering companies, hover tooltips listing covering established & potential companies (including Industry Charters), and an optional built-levels counter toggle.
+- **Standalone Compatch Hub (compatches/) & Production Method Rework Compatibility**:
+  - Added `compatches/` to centralize active Victoria 3 `1.15.*` standalone compatibility patches (`pmr`, `bpm`, `tgr`, `psc`), excluded automatically from GORA UI+'s own Steam upload (`tools/publish_steam.py`).
+  - Added the `pmr` recipe in `tools/compatch_recipes.json` and released **GORA UI+ × Production Method Rework Compat** (Steam Workshop `3849636501`), resolving all 9 conflicting vanilla types plus 3 GORA company sub-types cleanly while preserving PMR 0.4.0 systems and Victoria 3 1.15.3 bulk actions/filters.
+  - Extended `tools/compatch.py` (`base: "gora"`, `replace_line`, `replace_substr`, `indent_delta`, `audit` scanning `compatches/`) and added `tools/publish_compatch_steam.py`.
+
 ## [1.4.5] - 2026-12-01
 
 - Adapted GORA UI+ to Victoria 3 1.15.3 (Ivan-Chai):

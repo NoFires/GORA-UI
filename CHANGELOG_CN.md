@@ -1,5 +1,16 @@
 # 更新日志
 
+## [1.4.6] - 2026-12-02
+
+- **全动态公司产业覆盖总览**（`gui/0_gora_companies_panel.gui` 及全 11 国语言 `localization/*/gora_companies_filter_l_*.yml`）：
+  - 在公司面板「已设立公司」下方集成可折叠的「产业覆盖总览」网格，通过按需挂载实现折叠或关闭面板时零性能开销。
+  - 彻底摆脱原版硬编码建筑清单，基于 `CompaniesPanel.GetAllBuildingTypes` 与 `MakeScopeFlag`/`Scope.GetFlagName` 动态匹配所有产业、公司与特许权覆盖状态，原生支持 Tech & Res、BPM、E&F、PMR 等所有建筑/公司扩展模组。
+  - 支持左键/Shift 筛选下方公司、右键建筑菜单、点击左上角徽章直达对应公司、悬停查看已设立/可设立公司明细，以及一键开关“显示已建等级”。
+- **独立兼容补丁集中管理区（compatches/）与 Production Method Rework 兼容**：
+  - 在仓库内新增 `compatches/` 目录集中管理各 `1.15.*` 独立兼容补丁（`pmr`、`bpm`、`tgr`、`psc`），打包上传 GORA UI+ 主体至 Steam 时自动排除该目录（`tools/publish_steam.py`）。
+  - 在 `tools/compatch_recipes.json` 新增 `pmr` 配方并发布独立补丁 **GORA UI+ × Production Method Rework Compat**（Steam 工坊 `3849636501`），完整合并 9 个原版冲突类型与 3 个 GORA 扩展公司类型，同时保留 PMR 0.4.0 机制与 1.15.3 批量操作/筛选功能。
+  - 扩展 `tools/compatch.py`（支持 `base: "gora"`、`replace_line`、`replace_substr`、`indent_delta` 及 `audit` 扫描 `compatches/`）并新增独立补丁发布脚本 `tools/publish_compatch_steam.py`。
+
 ## [1.4.5] - 2026-12-01
 
 - 全面适配 Victoria 3 `1.15.3 (Ivan-Chai)` 更新：

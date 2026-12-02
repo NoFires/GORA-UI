@@ -1,0 +1,31 @@
+{
+  "name": "GORA UI+ × The Great Revision Compat",
+  "id": "3725288683",
+  "version": "1.1.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "Compatibility patch for GORA UI+ and The Great Revision - 1.15.1.",
+  "tags": [
+    "UI",
+    "Compatibility",
+    "1.15"
+  ],
+  "relationships": [
+    {
+      "rel_type": "dependency",
+      "id": "3724865565",
+      "display_name": "GORA UI+",
+      "resource_type": "mod",
+      "version": "*"
+    },
+    {
+      "rel_type": "dependency",
+      "id": "3215078236",
+      "display_name": "The Great Revision - 1.15.1",
+      "resource_type": "mod",
+      "version": "*"
+    }
+  ],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

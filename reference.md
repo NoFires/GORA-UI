@@ -27,6 +27,7 @@ Mods bundled into GORA UI+ and their versions. TBD = version not yet verified.
 | Reorder Research Queue: drag & drop techs | 0.10 |
 | Improved Ship Icons (ship silhouette sprites only) | TBD |
 | Victorian Charts | 1.0.0 |
+| Company Industry Coverage (dynamic re-implementation) | Built-in |
 
 ---
 

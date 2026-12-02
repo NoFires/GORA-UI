@@ -528,16 +528,27 @@ def apply_splice_ops(
     lines = normalize_indent(body).splitlines()
     warnings: list[str] = []
 
+    def adjust_indent(base_indent: str, delta: int) -> str:
+        if delta == 0:
+            return base_indent
+        tabs = len(base_indent.replace("    ", "\t"))
+        return "\t" * max(0, tabs + delta)
+
     for idx_op, op in enumerate(ops, 1):
         action = op.get("action", "insert_after")
         anchor = op["anchor"]
         use_regex = bool(op.get("regex", False))
         occurrence = int(op.get("occurrence", 1))
-        snippet = resolve_snippet(op, gora_gui)
+        indent_delta = int(op.get("indent_delta", 0))
+        snippet = "" if action == "replace_substr" else resolve_snippet(op, gora_gui)
 
         # Idempotency guard
-        marker = op.get("idempotent_marker")
-        if not marker:
+        if "idempotent_marker" in op:
+            marker = op["idempotent_marker"]
+        elif action in ("replace_line", "replace_substr"):
+            marker = None
+        else:
+            marker = None
             for sl in snippet.splitlines():
                 if sl.strip() and not sl.strip().startswith("#"):
                     marker = sl.strip()
@@ -570,17 +581,38 @@ def apply_splice_ops(
                     f"Op #{idx_op}: could not find closing brace (levels={levels}) after anchor '{anchor}'"
                 )
                 continue
-            target_indent = re.match(r"^[ \t]*", lines[end_idx]).group(0)
+            target_indent = adjust_indent(
+                re.match(r"^[ \t]*", lines[end_idx]).group(0), indent_delta
+            )
             ins = reindent_block(snippet, target_indent).splitlines()
             lines[end_idx + 1 : end_idx + 1] = [""] + ins
         elif action == "insert_before":
-            target_indent = re.match(r"^[ \t]*", lines[hit_idx]).group(0)
+            target_indent = adjust_indent(
+                re.match(r"^[ \t]*", lines[hit_idx]).group(0), indent_delta
+            )
             ins = reindent_block(snippet, target_indent).splitlines()
             lines[hit_idx:hit_idx] = ins + [""]
         elif action == "insert_after":
-            target_indent = re.match(r"^[ \t]*", lines[hit_idx]).group(0)
+            target_indent = adjust_indent(
+                re.match(r"^[ \t]*", lines[hit_idx]).group(0), indent_delta
+            )
             ins = reindent_block(snippet, target_indent).splitlines()
             lines[hit_idx + 1 : hit_idx + 1] = [""] + ins
+        elif action == "replace_line":
+            target_indent = adjust_indent(
+                re.match(r"^[ \t]*", lines[hit_idx]).group(0), indent_delta
+            )
+            ins = reindent_block(snippet, target_indent).splitlines()
+            lines[hit_idx : hit_idx + 1] = ins
+        elif action == "replace_substr":
+            old = str(op.get("old", ""))
+            new = str(op.get("new", ""))
+            if not old or old not in lines[hit_idx]:
+                warnings.append(
+                    f"Op #{idx_op} (replace_substr): substring '{old[:60]}' NOT FOUND on matched line"
+                )
+                continue
+            lines[hit_idx] = lines[hit_idx].replace(old, new, 1)
         else:
             warnings.append(f"Op #{idx_op}: unsupported action '{action}'")
 
@@ -779,7 +811,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     out_dir = (
         Path(args.out)
         if args.out
-        else (MOD_DIR / "build" / f"compat_{slug}")
+        else (MOD_DIR / "compatches" / slug)
     )
     gui_out = out_dir / "gui"
     meta_out = out_dir / ".metadata"
@@ -800,20 +832,35 @@ def cmd_build(args: argparse.Namespace) -> int:
     for td in list(van_types.values()) + list(gora_types.values()):
         all_const_pool.update(td.file_constants)
 
+    def collect_consts(body_text: str, *const_maps: dict[str, str]) -> None:
+        for c in sorted(set(CONST_REF_RE.findall(body_text))):
+            for cmap in const_maps:
+                if c in cmap:
+                    needed_consts[c] = cmap[c]
+                    break
+            else:
+                if c in all_const_pool:
+                    needed_consts[c] = all_const_pool[c]
+
+    processed_types: set[str] = set()
     for tname, gt, ot in res.true_conflicts:
+        processed_types.add(tname)
         cfg = recipe_types.get(tname, {})
         strat = cfg.get("strategy", "auto")
         notes: list[str] = []
         conflicts = 0
 
         if strat == "splice":
+            base_mode = cfg.get("base", "overhaul")
+            src_body = gt.raw_body if base_mode == "gora" else ot.raw_body
             body, warns = apply_splice_ops(
-                ot.raw_body, cfg.get("ops", []), MOD_DIR / "gui"
+                src_body, cfg.get("ops", []), MOD_DIR / "gui"
             )
             notes.extend(warns)
             if warns:
                 conflicts = len(warns)
-            status = "SPLICE-CLEAN" if not warns else f"SPLICE-WARN({len(warns)})"
+            label = "SPLICE-GORA" if base_mode == "gora" else "SPLICE"
+            status = f"{label}-CLEAN" if not warns else f"{label}-WARN({len(warns)})"
         elif strat == "prefer_overhaul":
             body = normalize_indent(ot.raw_body)
             status = "OVERHAUL"
@@ -832,16 +879,20 @@ def cmd_build(args: argparse.Namespace) -> int:
                 status = "NO-VANILLA-BASE"
 
         merged_blocks.append((tname, status, body, conflicts, notes))
+        collect_consts(body, ot.file_constants, gt.file_constants)
 
-        # Collect @constants referenced by the merged body
-        refs = set(CONST_REF_RE.findall(body))
-        for c in sorted(refs):
-            if c in ot.file_constants:
-                needed_consts[c] = ot.file_constants[c]
-            elif c in gt.file_constants:
-                needed_consts[c] = gt.file_constants[c]
-            elif c in all_const_pool:
-                needed_consts[c] = all_const_pool[c]
+    for tname, cfg in recipe_types.items():
+        if tname in processed_types:
+            continue
+        if cfg.get("strategy") == "splice" and cfg.get("base") == "gora" and tname in gora_types:
+            gt = gora_types[tname]
+            body, warns = apply_splice_ops(
+                gt.raw_body, cfg.get("ops", []), MOD_DIR / "gui"
+            )
+            conflicts = len(warns)
+            status = "SPLICE-GORA-CLEAN" if not warns else f"SPLICE-GORA-WARN({len(warns)})"
+            merged_blocks.append((tname, status, body, conflicts, warns))
+            collect_consts(body, gt.file_constants)
 
     # Assemble minimal partial-type-override GUI file
     header_lines = [
@@ -985,7 +1036,14 @@ def cmd_audit(args: argparse.Namespace) -> int:
     workshop_dir = Path(args.workshop)
     candidates: list[tuple[str, Path]] = []
 
-    # 1. Local sibling compat folders
+    # 1. Repo-managed compatches/
+    repo_compat_dir = MOD_DIR / "compatches"
+    if repo_compat_dir.is_dir():
+        for d in sorted(repo_compat_dir.iterdir()):
+            if d.is_dir() and (d / ".metadata" / "metadata.json").is_file():
+                candidates.append(("REPO", d))
+
+    # 2. Local sibling compat folders
     if LOCAL_MODS_DIR.is_dir():
         for d in sorted(LOCAL_MODS_DIR.iterdir()):
             if d.is_dir() and d != MOD_DIR and "gora" in d.name.lower():
@@ -1145,7 +1203,7 @@ def main(argv: list[str] | None = None) -> int:
     p_build = sub.add_parser("build", help="Build a minimal partial-override compatch mod")
     p_build.add_argument("target", help="Recipe key (bpm/tgr/psc/ef), Workshop ID, or mod dir")
     p_build.add_argument("--source", help="Override source Workshop ID or local mod dir")
-    p_build.add_argument("--out", help="Output mod directory (default: build/compat_<slug>)")
+    p_build.add_argument("--out", help="Output mod directory (default: compatches/<slug>)")
     p_build.add_argument("--prefix", default="!", help="Filename priority prefix (default: '!')")
     p_build.add_argument("--clean", action="store_true", help="Remove stale .gui files in output gui/ before writing")
     p_build.add_argument("--version", help="Override compatch metadata version (e.g. 1.1.0)")

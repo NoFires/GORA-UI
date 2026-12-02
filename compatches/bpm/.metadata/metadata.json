@@ -1,0 +1,31 @@
+{
+  "name": "GORA UI+ × Better Politics Mod Compat",
+  "id": "3726578545",
+  "version": "1.2.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "Compatibility patch for GORA UI+ and Better Politics Mod.",
+  "tags": [
+    "UI",
+    "Compatibility",
+    "1.15"
+  ],
+  "relationships": [
+    {
+      "rel_type": "dependency",
+      "id": "3724865565",
+      "display_name": "GORA UI+",
+      "resource_type": "mod",
+      "version": "*"
+    },
+    {
+      "rel_type": "dependency",
+      "id": "2932134122",
+      "display_name": "Better Politics Mod",
+      "resource_type": "mod",
+      "version": "*"
+    }
+  ],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

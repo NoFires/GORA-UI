@@ -61,9 +61,9 @@ Currently built in:
 2. Add a matching empty `visible = no` fallback `type` to `gui/z_gora_compat_placeholders.gui`.
 3. Run `python tools/compatch.py audit` to verify syntax.
 
-### Tier 3 — Automated Compatch Toolkit (`tools/compatch.py`)
+### Tier 3 — Automated Compatch Toolkit (`tools/compatch.py`) & `compatches/`
 
-For heavy overhauls that rewrite shared panels (e.g., *Better Politics Mod*, *The Great Revision*, *Private Sector Construction Continued*, *Economic and Financial Mod*, *Project Utopia*), use the zero-dependency CLI in `tools/compatch.py` and declarative recipes in `tools/compatch_recipes.json`.
+For heavy overhauls that rewrite shared panels (e.g., *Better Politics Mod*, *The Great Revision*, *Private Sector Construction Continued*, *Production Method Rework*, *Economic and Financial Mod*, *Project Utopia*), use the zero-dependency CLI in `tools/compatch.py` and declarative recipes in `tools/compatch_recipes.json`. Active `1.15.*` standalone compatch packages live under [`compatches/`](compatches/README.md) (excluded from GORA UI+'s own Steam Workshop builds).
 
 #### Prerequisites
 - Python 3.9+ and `git` (for `git merge-file --diff3`).
@@ -82,11 +82,12 @@ python tools/compatch.py scan bpm
 python tools/compatch.py scan 3843134572
 python tools/compatch.py scan "C:/path/to/overhaul_mod" --markdown
 
-# 3. Build a minimal partial-type-override compatch (`!gora_<slug>.gui` + `.metadata/metadata.json`)
-python tools/compatch.py build bpm --out "../GORA UI+ × Better Politics Mod Compat"
-python tools/compatch.py build tgr --out "../GORA UI+ × The Great Revision Compat"
+# 3. Build a minimal partial-type-override compatch directly into compatches/<slug>/
+python tools/compatch.py build bpm
+python tools/compatch.py build pmr
+python tools/compatch.py build tgr
 
-#    Override source if an overhaul changed maintainers / Workshop ID:
+#    Override source or output folder:
 python tools/compatch.py build psc --source 3843134572 --out "../GORA UI+ x PSC Compat"
 
 # 4. List all paired `### GORA UI+` / `### Smart Treaties` fences available for splice recipes
@@ -119,6 +120,9 @@ python tools/publish_steam.py --publish
 
 # Update EN + ZH-CN Workshop titles & descriptions only (no content re-upload)
 python tools/publish_steam.py --metadata-only --publish
+# Publish standalone compatch (creates Workshop item on first run or updates an existing one)
+python tools/publish_compatch_steam.py pmr
+python tools/publish_compatch_steam.py pmr --publish
 ```
 
-> **Note**: Keep `tools/steam_description.bbcode` and `tools/steam_description_cn.bbcode` under Steam's 8,000 UTF-8 byte limit.
+> **Note**: Keep `tools/steam_description.bbcode`, `tools/steam_description_cn.bbcode`, and `compatches/*/steam_description*.bbcode` under Steam's 8,000 UTF-8 byte limit.

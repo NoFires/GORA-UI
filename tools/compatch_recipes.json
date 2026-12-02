@@ -3,7 +3,9 @@
   "recipes": {
     "bpm": {
       "display_name": "Better Politics Mod",
-      "workshop_ids": ["2932134122"],
+      "workshop_ids": [
+        "2932134122"
+      ],
       "compatch_workshop_id": "3726578545",
       "compatch_name": "GORA UI+ × Better Politics Mod Compat",
       "types": {
@@ -70,9 +72,13 @@
     },
     "tgr": {
       "display_name": "The Great Revision",
-      "workshop_ids": ["3215078236"],
+      "workshop_ids": [
+        "3215078236"
+      ],
       "compatch_workshop_id": "3725288683",
-      "legacy_compatch_ids": ["3764673932"],
+      "legacy_compatch_ids": [
+        "3764673932"
+      ],
       "compatch_name": "GORA UI+ × The Great Revision Compat",
       "types": {
         "budget_panel": {
@@ -120,7 +126,10 @@
     },
     "psc": {
       "display_name": "Private Sector Construction Continued",
-      "workshop_ids": ["3843134572", "3420714166"],
+      "workshop_ids": [
+        "3843134572",
+        "3420714166"
+      ],
       "compatch_workshop_id": "3732705410",
       "compatch_name": "GORA UI+ x Private Sector Construction Compatch",
       "types": {
@@ -135,7 +144,9 @@
     },
     "ef": {
       "display_name": "Economic and Financial Mod (E&F) - V4",
-      "workshop_ids": ["3143591632"],
+      "workshop_ids": [
+        "3143591632"
+      ],
       "compatch_workshop_id": "3728688560",
       "compatch_name": "GORA UI+ × Economic and Financial Mod Compat",
       "types": {
@@ -177,9 +188,13 @@
     },
     "utopia": {
       "display_name": "Project Utopia - Extended Timeline",
-      "workshop_ids": ["3535929411"],
+      "workshop_ids": [
+        "3535929411"
+      ],
       "compatch_workshop_id": "3764673932",
-      "legacy_compatch_ids": ["3726554346"],
+      "legacy_compatch_ids": [
+        "3726554346"
+      ],
       "compatch_name": "GORA UI+ × Project Utopia Compat",
       "types": {
         "tech_tree_panel": {
@@ -189,17 +204,521 @@
     },
     "vfm": {
       "display_name": "Victorian Flavor Mod",
-      "workshop_ids": ["2880089689"],
+      "workshop_ids": [
+        "2880089689"
+      ],
       "compatch_workshop_id": "3726652461",
       "compatch_name": "GORA UI+ × Victorian Flavor Mod Compat",
       "types": {}
     },
     "banking": {
       "display_name": "Banking and Currency",
-      "workshop_ids": ["3737520195"],
+      "workshop_ids": [
+        "3737520195"
+      ],
       "compatch_workshop_id": "3761478832",
       "compatch_name": "GORA UI+ × Banking and Currency Compat",
       "types": {}
+    },
+    "pmr": {
+      "display_name": "Production Method Rework",
+      "workshop_ids": [
+        "3819399957"
+      ],
+      "compatch_name": "GORA UI+ × Production Method Rework Compat",
+      "types": {
+        "companies_panel": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[Company.GetBuildingTypes]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_before",
+              "anchor": "texture = \"[BuildingType.GetIcon]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]\"",
+              "occurrence": 1,
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]\"",
+              "occurrence": 2,
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]\"",
+              "occurrence": 3,
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+              ]
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+              ]
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName))]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[And(Not(GetVariableSystem.Exists(BuildingType.GetKey)), Or(EqualTo_string(GetVariableSystem.Get('building_filter_type'), 'None'), EqualTo_string(GetVariableSystem.Get('building_filter_type'), BuildingType.GetName)))]\""
+              ]
+            }
+          ]
+        },
+        "company_filter": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompaniesPanel.GetAllBuildingTypes]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "size = { 40 40 }",
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "company_type_building_item": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_before",
+              "anchor": "texture = \"[BuildingType.GetIcon]\"",
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "potential_company_item": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.AccessBuildingTypes(GetPlayer.Self)]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_before",
+              "anchor": "company_type_building_item = {}",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_before",
+              "anchor": "company_type_building_item = {}",
+              "occurrence": 2,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "gora_cci_industry_tile": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datacontext = \"[MakeScopeFlag(BuildingType.GetKey)]\"",
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "gora_od_summary": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.AccessBuildingTypes(GetPlayer.Self)]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "size = { 24 24 }",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "gora_od_live_card": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.AccessBuildingTypes(GetPlayer.Self)]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_before",
+              "anchor": "gora_od_live_count = {}",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "datamodel = \"[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]\"",
+              "inline": [
+                "ignoreinvisible = yes  # PMR"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_before",
+              "anchor": "gora_od_live_count = {}",
+              "occurrence": 2,
+              "inline": [
+                "visible = \"[Not(GetVariableSystem.Exists(BuildingType.GetKey))]\"  # PMR"
+              ],
+              "idempotent_marker": null
+            }
+          ]
+        },
+        "state_panel_buildings_content": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "name = \"urban_building_list\"",
+              "inline": [
+                "visible = \"[Not(And(GreaterThan_CFixedPoint(State.MakeScope.Var('pmr_urb_on').GetValue, '(CFixedPoint)0'), Not(IsDataModelEmpty(State.MakeScope.GetList('pmr_urb')))))]\"  # PMR: the state's own list instead",
+                "ignoreinvisible = yes  # PMR: no retool sites"
+              ],
+              "idempotent_marker": "pmr_urb_on"
+            },
+            {
+              "action": "replace_line",
+              "anchor": "expanded_building_grid_building_item = {}",
+              "occurrence": 1,
+              "inline": [
+                "expanded_building_grid_building_item = {",
+                "\tvisible = \"[Not(GetVariableSystem.Exists(Building.GetBuildingType.GetKey))]\"",
+                "}"
+              ]
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[GetPlayer.HasForeignInvestmentRights(State.GetOwner)]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[And(GetPlayer.HasForeignInvestmentRights(State.GetOwner), Not(And(GreaterThan_CFixedPoint(State.MakeScope.Var('pmr_urb_on').GetValue, '(CFixedPoint)0'), Not(IsDataModelEmpty(State.MakeScope.GetList('pmr_urb'))))))]\""
+              ]
+            },
+            {
+              "action": "insert_after",
+              "anchor": "StatesPanel.CalcBuildUrbanBuildingsButtonPosition",
+              "after_block_end": true,
+              "enclosing_levels": 1,
+              "inline": [
+                "# PMR: the state's own list while it has a retool site, the '+' tile its last item",
+                "dynamicgridbox = {",
+                "\tvisible = \"[And(GreaterThan_CFixedPoint(State.MakeScope.Var('pmr_urb_on').GetValue, '(CFixedPoint)0'), Not(IsDataModelEmpty(State.MakeScope.GetList('pmr_urb'))))]\"",
+                "\tdatamodel = \"[State.MakeScope.GetList('pmr_urb')]\"",
+                "\tdatamodel_wrap = 4",
+                "\tflipdirection = yes",
+                "",
+                "\titem = {",
+                "\t\twidget = {",
+                "\t\t\tsize = { 135 255 }",
+                "",
+                "\t\t\twidget = {",
+                "\t\t\t\tvisible = \"[Not(GreaterThan_CFixedPoint(Scope.Var('pmr_urb_on').GetValue, '(CFixedPoint)0'))]\"",
+                "\t\t\t\tsize = { 135 255 }",
+                "\t\t\t\texpanded_building_grid_building_item = {",
+                "\t\t\t\t\tdatacontext = \"[Scope.GetBuilding]\"",
+                "\t\t\t\t}",
+                "\t\t\t}",
+                "",
+                "\t\t\twidget = {",
+                "\t\t\t\tvisible = \"[GreaterThan_CFixedPoint(Scope.Var('pmr_urb_on').GetValue, '(CFixedPoint)0')]\"",
+                "\t\t\t\tsize = { 135 255 }",
+                "\t\t\t\twidget = {",
+                "\t\t\t\t\tsize = { 135 180 }",
+                "\t\t\t\t\tvisible = \"[GetPlayer.HasForeignInvestmentRights(State.GetOwner)]\"",
+                "\t\t\t\t\tenabled = \"[GreaterThan_int32( StatesPanel.AccessState.GetNumConstructableUrbanBuildings,'(int32)0')]\"",
+                "",
+                "\t\t\t\t\tbutton_icon_plus_square = {",
+                "\t\t\t\t\t\tenabled = \"[Not(IsDataModelEmpty(StatesPanel.GetState.GetPotentialUrbanBuildings))]\"",
+                "\t\t\t\t\t\tsize = { 135 170 }",
+                "\t\t\t\t\t\ttooltip = \"BUILD_URBAN_BUILDING\"",
+                "\t\t\t\t\t\tonclick = \"[StatesPanel.ToggleBuildUrbanBuildingsMenu(PdxGuiWidget.AccessSelf)]\"",
+                "",
+                "\t\t\t\t\t\tblockoverride \"icon_size\" {",
+                "\t\t\t\t\t\t\tsize = { 80 80 }",
+                "\t\t\t\t\t\t}",
+                "\t\t\t\t\t}",
+                "",
+                "\t\t\t\t\ttextbox = {",
+                "\t\t\t\t\t\tusing = fontsize_mega",
+                "\t\t\t\t\t\traw_text = \"#BOLD [StatesPanel.AccessState.GetNumConstructableUrbanBuildings|+]#!\"",
+                "\t\t\t\t\t\tparentanchor = right",
+                "\t\t\t\t\t\talign = hcenter|nobaseline",
+                "\t\t\t\t\t\tautoresize = yes",
+                "\t\t\t\t\t\tposition = { -12 4 }",
+                "",
+                "\t\t\t\t\t\tbackground = {",
+                "\t\t\t\t\t\t\tusing = blurry_dark_background",
+                "\t\t\t\t\t\t}",
+                "\t\t\t\t\t}",
+                "\t\t\t\t}",
+                "\t\t\t}",
+                "\t\t}",
+                "\t}",
+                "}"
+              ],
+              "idempotent_marker": "datamodel = \"[State.MakeScope.GetList('pmr_urb')]\""
+            }
+          ]
+        },
+        "building_browser_panel": {
+          "strategy": "splice",
+          "base": "overhaul",
+          "ops": [
+            {
+              "action": "insert_before",
+              "anchor": "### BUILDING OWNERSHIP FILTER",
+              "gora_file": "0_gora_building_browser_panel.gui",
+              "fence": "sector filter (industry grouping)",
+              "idempotent_marker": "GORA_SECTOR_FILTER_LABEL"
+            },
+            {
+              "action": "insert_after",
+              "anchor": "filter_icons_unwilling_to_hire.dds",
+              "occurrence": 3,
+              "after_block_end": true,
+              "enclosing_levels": 6,
+              "inline": [
+                "# BULK ACTIONS FOR FILTERED BUILDINGS (1.15.3)",
+                "building_browser_bulk_actions_line = {}"
+              ],
+              "idempotent_marker": "building_browser_bulk_actions_line"
+            },
+            {
+              "action": "insert_after",
+              "anchor": "size = { @spreadsheet_width @spreadsheet_height }",
+              "occurrence": 1,
+              "gora_file": "0_gora_building_browser_panel.gui",
+              "fence": "sector filter (individual buildings)",
+              "idempotent_marker": "sector filter (individual buildings)"
+            },
+            {
+              "action": "replace_line",
+              "anchor": "building_browser_building_type_item = {}",
+              "gora_file": "0_gora_building_browser_panel.gui",
+              "fence": "sector filter (grouped buildings)",
+              "idempotent_marker": "sector filter (grouped buildings)"
+            }
+          ]
+        },
+        "compact_building_browser_panel": {
+          "strategy": "splice",
+          "base": "overhaul",
+          "ops": [
+            {
+              "action": "insert_before",
+              "anchor": "### BUILDING OWNERSHIP FILTER",
+              "occurrence": 1,
+              "gora_file": "0_gora_building_browser_panel.gui",
+              "fence": "sector filter (industry grouping, compact view)",
+              "idempotent_marker": "GORA_SECTOR_FILTER_LABEL"
+            },
+            {
+              "action": "insert_before",
+              "anchor": "# SORT BUTTONS",
+              "occurrence": 1,
+              "inline": [
+                "# BULK ACTIONS FOR FILTERED BUILDINGS (1.15.3 + PMR)",
+                "building_browser_bulk_actions_line = {",
+                "\tvisible = \"[And(Not(GetVariableSystem.Exists('pmr_bb_mv')), Not(GetVariableSystem.Exists( 'compact_building_browser_filters' )))]\"",
+                "\tparentanchor = hcenter",
+                "",
+                "\tblockoverride \"bulk_line_size\" {",
+                "\t\tsize = { @panel_width 38 }",
+                "\t}",
+                "}"
+              ],
+              "idempotent_marker": "building_browser_bulk_actions_line"
+            },
+            {
+              "action": "replace_substr",
+              "anchor": "visible = \"[Or(Not(GetVariableSystem.Exists('pmr_bb_mv')),",
+              "old": "Or(Not(GetVariableSystem.Exists('pmr_bb_mv')),",
+              "new": "Or(And(Not(GetVariableSystem.Exists('pmr_bb_mv')), Or( Not(GetVariableSystem.Exists('sector_filter_active')), Or( And(GetVariableSystem.HasValue('sector_filter_active', 'light'), EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_light_industry'))), Or( And(GetVariableSystem.HasValue('sector_filter_active', 'heavy'), EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_heavy_industry'))), And(GetVariableSystem.HasValue('sector_filter_active', 'military'), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_army')), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_conscription')), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_naval_administration')), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_naval_fortification')), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_naval_logistics_center')), Or(EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_military_industry')), EqualTo_string(BuildingBrowserBuildingTypeItem.GetBuildingType.GetBuildingGroup.GetNameNoFormatting, Localize('bg_ship_construction'))))))))) ) ) )),"
+            }
+          ]
+        },
+        "construction_panel": {
+          "strategy": "splice",
+          "base": "overhaul",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "InformationPanel.IsTabSelected('default'), GreaterThan_int32(ConstructionPanel.GetNumGovernmentConstructionQueuePages",
+              "occurrence": 2,
+              "gora_file": "0_gora_construction_panel.gui",
+              "fence": "government queue: jump back 10 pages",
+              "idempotent_marker": "GO_PREV_10_PAGES"
+            },
+            {
+              "action": "insert_after",
+              "anchor": "NextGovernmentConstructionQueuePage",
+              "after_block_end": true,
+              "enclosing_levels": 2,
+              "gora_file": "0_gora_construction_panel.gui",
+              "fence": "government queue: jump forward 10 pages",
+              "idempotent_marker": "GO_NEXT_10_PAGES"
+            },
+            {
+              "action": "insert_after",
+              "anchor": "ConstructionPanel.IsShowingMilitaryShipConstructions, GreaterThan_int32(ConstructionPanel.GetNumMilitaryShipConstructionQueuePages",
+              "occurrence": 2,
+              "gora_file": "0_gora_construction_panel.gui",
+              "fence": "军舰向后跳 10 页",
+              "idempotent_marker": "军舰向后跳 10 页"
+            },
+            {
+              "action": "insert_after",
+              "anchor": "NextMilitaryShipConstructionQueuePage",
+              "after_block_end": true,
+              "enclosing_levels": 1,
+              "gora_file": "0_gora_construction_panel.gui",
+              "fence": "军舰向前跳 10 页",
+              "idempotent_marker": "军舰向前跳 10 页"
+            }
+          ]
+        },
+        "construction_queue": {
+          "strategy": "splice",
+          "base": "gora",
+          "ops": [
+            {
+              "action": "insert_after",
+              "anchor": "parentanchor = hcenter",
+              "occurrence": 1,
+              "inline": [
+                "visible = no  # PMR: the investment pool moved to the Private tab"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "insert_after",
+              "anchor": "building_browser_filter_line = {",
+              "occurrence": 4,
+              "indent_delta": 1,
+              "inline": [
+                "visible = no  # PMR: funding is a tab now"
+              ],
+              "idempotent_marker": null
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[And(ConstructionPanel.IsShowingPrivateConstructions",
+              "occurrence": 1,
+              "inline": [
+                "visible = no  # PMR: the private list moved to the Private tab"
+              ]
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[And(ConstructionPanel.IsShowingGovernmentConstructions",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[And('(bool)yes', Not(IsDataModelEmpty(Country.AccessPagedGovernmentConstructionQueue(ConstructionPanel.AccessCurrentGovernmentConstructionQueuePage(GetMetaPlayer.GetPlayedOrObservedCountry), ConstructionPanel.GetFilter))))]\"  # PMR"
+              ]
+            },
+            {
+              "action": "replace_line",
+              "anchor": "visible = \"[Not(Country.HasConstructionQueued)]\"",
+              "occurrence": 1,
+              "inline": [
+                "visible = \"[IsDataModelEmpty(Country.AccessPagedGovernmentConstructionQueue(ConstructionPanel.AccessCurrentGovernmentConstructionQueuePage(GetMetaPlayer.GetPlayedOrObservedCountry), ConstructionPanel.GetFilter))]\""
+              ]
+            }
+          ]
+        }
+      },
+      "compatch_workshop_id": "3849636501"
     }
   }
 }

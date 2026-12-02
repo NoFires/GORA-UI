@@ -1,0 +1,21 @@
+[h2]GORA UI+ × Production Method Rework 兼容补丁[/h2]
+
+使 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3724865565]GORA UI+[/url] 与 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819399957]Production Method Rework[/url]（PMR 0.4.0+）在《维多利亚 3》1.15.* 下完全兼容。
+
+[h2]补丁解决的问题[/h2]
+[list]
+[*][b]极简局部覆写[/b]：仅通过单个高优先级文件（!gora_pmr.gui）合并双方真正冲突的界面类型，其余无冲突的 PMR 原创界面（公司文化轮盘/董事会、建筑详情转产进度条、生产方式、HUD 全局弹窗）均原生生效。
+[*][b]公司面板[/b]：完整保留 GORA UI+ 全动态产业覆盖总览、按需展开性能优化、产业特许权筛选与行业筛选，同时在全部列表、紧凑行与卡片中自动隐藏 PMR 的虚拟改建建筑。
+[*][b]建筑浏览器与地区建筑页[/b]：保留 PMR 的投资/政策分页与一键改建国营建筑按钮，同时合入 GORA 轻/重/军工行业筛选、扩展建筑网格（135×255 卡片兼容 pmr_urb 列表）以及 1.15.3 批量操作行。
+[*][b]建造面板与队列[/b]：保留 PMR 的独立私人建造页签并隐藏原队列重复的投资池/资金来源区域，完整保留 GORA 一键补建、零级基建快捷栏、±10 页跳转与 1.15.3 新版筛选器。
+[/list]
+
+[h2]前置要求与排序[/h2]
+[list]
+[*]请同时订阅并启用 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3724865565]GORA UI+[/url] 与 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819399957]Production Method Rework[/url]。
+[*]在启动器中将本补丁放在两个模组之后即可（!gora_pmr.gui 文件名会在引擎中自动优先加载）。
+[*]纯 GUI 补丁，兼容多人联机与铁人模式。
+[/list]
+
+[h2]GitHub 源码与维护[/h2]
+https://github.com/NoFires/GORA-UI/tree/main/compatches/pmr

@@ -32,7 +32,7 @@ MOD_DIR = Path(__file__).resolve().parent.parent
 # The game's steam_api64.dll is a wrapper; the _o copy is the real Steamworks DLL.
 STEAM_DLL = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Victoria 3\binaries\steam_api64_o.dll")
 ALLOWED_DOT_ENTRIES = {".metadata"}
-EXCLUDE_NAMES = {"__pycache__", "build"}
+EXCLUDE_NAMES = {"__pycache__", "build", "compatches"}
 
 STATUS = {0: "Invalid", 1: "PreparingConfig", 2: "PreparingContent", 3: "UploadingContent",
           4: "UploadingPreviewFile", 5: "CommittingChanges"}

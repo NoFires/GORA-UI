@@ -252,6 +252,47 @@ types gora_companies_panel
 					size = { 10 10 }
 				}
 
+				### GORA UI+ — Dynamic Company Industry Coverage
+				section_header_button = {
+					blockoverride "left_text" {
+						text = "GORA_CCI_INDUSTRY_COVERAGE"
+					}
+
+					blockoverride "right_text" {
+						section_header_right_text = {
+							text = "GORA_CCI_INDUSTRY_COVERAGE_RIGHT"
+						}
+					}
+
+					blockoverride "onclick" {
+						onclick = "[GetVariableSystem.Toggle('gora_cci_open')]"
+					}
+
+					blockoverride "onclick_showmore" {
+						visible = "[Not(GetVariableSystem.Exists('gora_cci_open'))]"
+					}
+
+					blockoverride "onclick_showless" {
+						visible = "[GetVariableSystem.Exists('gora_cci_open')]"
+					}
+				}
+
+				flowcontainer = {
+					parentanchor = hcenter
+					direction = vertical
+					datamodel_reuse_widgets = no
+					datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), GetVariableSystem.Exists('gora_cci_open')), '(int32)1', '(int32)0'))]"
+
+					item = {
+						gora_cci_industry_coverage = {}
+					}
+				}
+				### /GORA UI+
+
+				widget = {
+					size = { 10 10 }
+				}
+
 				default_header = {
 					blockoverride "text" {
 						text = "NOT_YET_ESTABLISHED_COMPANIES"
@@ -1804,5 +1845,449 @@ type gora_od_live_card = flowcontainer {
 				}
 			}
 		}
+	}
+}
+
+types gora_companies_coverage
+{
+	type gora_cci_industry_coverage = flowcontainer {
+		parentanchor = hcenter
+		direction = vertical
+		minimumsize = { @panel_width -1 }
+		maximumsize = { @panel_width -1 }
+		margin = { 10 8 }
+		spacing = 6
+
+		background = {
+			using = entry_bg_simple
+		}
+
+		textbox = {
+			text = "GORA_CCI_INDUSTRY_COVERAGE_DESC"
+			parentanchor = hcenter
+			maximumsize = { 516 -1 }
+			autoresize = yes
+			multiline = yes
+			align = left|nobaseline
+			alpha = 0.85
+		}
+
+		flowcontainer = {
+			margin_left = 4
+			spacing = 6
+
+			button_checkbox = {
+				size = { 24 24 }
+				parentanchor = vcenter
+				checked = "[GetVariableSystem.Exists('gora_cci_show_levels')]"
+				onclick = "[GetVariableSystem.Toggle('gora_cci_show_levels')]"
+				using = check_button_sound
+			}
+
+			button = {
+				parentanchor = vcenter
+				size = { 300 24 }
+				onclick = "[GetVariableSystem.Toggle('gora_cci_show_levels')]"
+
+				textbox = {
+					autoresize = yes
+					parentanchor = vcenter
+					align = left|nobaseline
+					text = "GORA_CCI_SHOW_LEVELS"
+				}
+			}
+		}
+
+		flowcontainer = {
+			parentanchor = hcenter
+			wrap_count = 11
+			spacing = 2
+			ignoreinvisible = yes
+			datamodel = "[CompaniesPanel.GetAllBuildingTypes]"
+
+			item = {
+				gora_cci_industry_tile = {}
+			}
+		}
+	}
+
+	type gora_cci_industry_tile = flowcontainer {
+		direction = vertical
+		ignoreinvisible = yes
+		datacontext = "[MakeScopeFlag(BuildingType.GetKey)]"
+
+		widget = {
+			size = { 44 44 }
+			scissor = yes
+
+			button = {
+				size = { 38 38 }
+				position = { 3 3 }
+				texture = "[BuildingType.GetIcon]"
+				effectname = "NoHighlight"
+				onrightclick = "[RightClickMenuManager.ShowForBuildingType(BuildingType.AccessSelf)]"
+
+				click_modifiers = {
+					ondefault = "[CompaniesPanel.SetBuildingFilter(BuildingType.Self)]"
+					onshift = "[CompaniesPanel.ToggleBuildingFilter(BuildingType.Self)]"
+					ondefault = "[GetVariableSystem.Set('building_filter_type',
+						Select_CString(
+							EqualTo_string(
+								GetVariableSystem.Get('building_filter_type'), BuildingType.GetName),
+								'None',
+								BuildingType.GetName)
+						)
+					]"
+					onshift = "[GetVariableSystem.Clear('building_filter_type')]"
+				}
+
+				tooltipwidget = {
+					gora_cci_industry_tooltip = {}
+				}
+			}
+
+			icon = {
+				visible = "[CompaniesPanel.IsBuildingFilterSelected(BuildingType.Self)]"
+				size = { 44 44 }
+				using = highlighted_square_selection
+			}
+
+			flowcontainer = {
+				position = { 3 3 }
+				ignoreinvisible = yes
+				spacing = 0
+				datamodel = "[AccessPlayer.GetCompanies]"
+
+				item = {
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 0
+						datamodel = "[Company.GetBuildingTypes]"
+
+						item = {
+							gora_cci_covered_overlay = {
+								visible = "[EqualTo_string(BuildingType.GetKey, Scope.GetFlagName)]"
+							}
+						}
+					}
+				}
+			}
+
+			widget = {
+				size = { 44 44 }
+
+				flowcontainer = {
+					parentanchor = top|left
+					widgetanchor = top|left
+					position = { 1 1 }
+					ignoreinvisible = yes
+					spacing = 0
+					datamodel = "[AccessPlayer.GetCompanies]"
+
+					item = {
+						flowcontainer = {
+							ignoreinvisible = yes
+							spacing = 0
+							datamodel = "[Company.GetBuildingTypes]"
+
+							item = {
+								gora_cci_company_badge = {
+									visible = "[EqualTo_string(BuildingType.GetKey, Scope.GetFlagName)]"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		textbox = {
+			visible = "[GetVariableSystem.Exists('gora_cci_show_levels')]"
+			size = { 44 18 }
+			align = center|nobaseline
+			max_width = 44
+			fontsize_min = 10
+			raw_text = "[BuildingType.GetNumLevelsInCountryRaw(GetPlayer.Self)]"
+		}
+	}
+
+	type gora_cci_industry_tooltip = FancyTooltipWidgetType {
+		blockoverride "text" {}
+		blockoverride "icon_texture" {
+			texture = "[BuildingType.GetIcon]"
+		}
+		blockoverride "icon_background_texture" {}
+		blockoverride "icon_frame" {}
+		blockoverride "name" {
+			text = "[BuildingType.GetNameNoFormatting]"
+		}
+		blockoverride "type" {
+			text = "TOOLTIP_TYPE_BUILDING_TYPE"
+		}
+
+		blockoverride "tooltip_content_after" {
+			flowcontainer = {
+				direction = vertical
+				margin = { 0 5 }
+				datacontext = "[MakeScopeFlag(BuildingType.GetKey)]"
+
+				DefaultTooltipTextBox = {
+					autoresize = yes
+					text = "GORA_CCI_TT_ESTABLISHED"
+				}
+
+				flowcontainer = {
+					datamodel = "[AccessPlayer.GetCompanies]"
+					direction = vertical
+					ignoreinvisible = yes
+
+					item = {
+						flowcontainer = {
+							datacontext = "[Company.GetCompanyType]"
+							direction = vertical
+							ignoreinvisible = yes
+
+							flowcontainer = {
+								datamodel = "[Company.GetBuildingTypes]"
+								direction = horizontal
+								ignoreinvisible = yes
+
+								item = {
+									flowcontainer = {
+										visible = "[EqualTo_string(BuildingType.GetKey, Scope.GetFlagName)]"
+										spacing = 5
+										margin_bottom = 2
+
+										tooltipwidget = {
+											FancyTooltip_Company = {}
+										}
+
+										icon = {
+											size = { 24 24 }
+											parentanchor = vcenter
+											texture = "[CompanyType.GetIcon]"
+										}
+
+										DefaultTooltipTextBox = {
+											autoresize = yes
+											parentanchor = vcenter
+											text = "GORA_CCI_TT_ESTABLISHED_ROW"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				DefaultTooltipTextBox = {
+					autoresize = yes
+					margin_top = 8
+					text = "GORA_CCI_TT_POTENTIAL"
+				}
+
+				flowcontainer = {
+					datamodel = "[CompaniesPanel.GetFilteredCompanyTypes]"
+					direction = vertical
+					ignoreinvisible = yes
+
+					item = {
+						flowcontainer = {
+							direction = vertical
+							ignoreinvisible = yes
+
+							flowcontainer = {
+								datamodel = "[CompanyType.AccessBuildingTypes(GetPlayer.Self)]"
+								direction = horizontal
+								ignoreinvisible = yes
+
+								item = {
+									flowcontainer = {
+										visible = "[EqualTo_string(BuildingType.GetKey, Scope.GetFlagName)]"
+										spacing = 5
+										margin_bottom = 2
+
+										tooltipwidget = {
+											gora_cci_company_type_tooltip = { datacontext = "[GetPlayer]" }
+										}
+
+										icon = {
+											size = { 24 24 }
+											parentanchor = vcenter
+											texture = "[CompanyType.GetIcon]"
+										}
+
+										DefaultTooltipTextBox = {
+											autoresize = yes
+											parentanchor = vcenter
+											text = "[CompanyType.GetNameNoFormatting]"
+										}
+									}
+								}
+							}
+
+							flowcontainer = {
+								visible = "[HasDlcFeature('mp1_charter_companies')]"
+								datamodel = "[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]"
+								direction = horizontal
+								ignoreinvisible = yes
+
+								item = {
+									flowcontainer = {
+										visible = "[EqualTo_string(BuildingType.GetKey, Scope.GetFlagName)]"
+										spacing = 5
+										margin_bottom = 2
+
+										tooltipwidget = {
+											gora_cci_company_type_tooltip = { datacontext = "[GetPlayer]" }
+										}
+
+										icon = {
+											size = { 24 24 }
+											parentanchor = vcenter
+											texture = "[CompanyType.GetIcon]"
+										}
+
+										DefaultTooltipTextBox = {
+											autoresize = yes
+											parentanchor = vcenter
+											text = "GORA_CCI_TT_CHARTER_ROW"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				DefaultTooltipTextBox = {
+					autoresize = yes
+					margin_top = 8
+					max_width = 400
+					multiline = yes
+					default_format = "#lore"
+					text = "GORA_CCI_TT_NOTE"
+				}
+			}
+		}
+	}
+
+	type gora_cci_company_type_tooltip = FancyTooltipWidgetType {
+		blockoverride "text" {}
+
+		blockoverride "icon_texture" {
+			texture = "[CompanyType.GetIcon]"
+		}
+
+		blockoverride "icon_background_texture" {}
+
+		blockoverride "icon_frame" {}
+
+		blockoverride "name" {
+			text = "[CompanyType.GetNameNoFormatting]"
+		}
+
+		blockoverride "type" {
+			text = "[concept_company]"
+		}
+
+		blockoverride "tooltip_content_after" {
+			datacontext = "[GetPlayer]"
+
+			custom_tooltip_textbox_with_empty_line = {
+				text = "DATA_COMPANY_TYPE_CATEGORY"
+			}
+
+			custom_tooltip_textbox_with_empty_line = {
+				text = "DATA_COMPANY_TYPE_PREDICTED_PRODUCTIVITY"
+			}
+
+			custom_tooltip_textbox = {
+				text = "DATA_COMPANY_TYPE_NAME_FORMAT_TOOLTIP"
+			}
+
+			flowcontainer = {
+				direction = horizontal
+				spacing = 5
+				ignoreinvisible = yes
+				datamodel = "[CompanyType.AccessBuildingTypes(GetPlayer.Self)]"
+
+				item = {
+					company_type_building_item = {}
+				}
+			}
+
+			custom_tooltip_newline = {}
+
+			custom_tooltip_textbox = {
+				visible = "[HasDlcFeature('mp1_charter_companies')]"
+				text = "DATA_COMPANY_TYPE_POTENTIAL_ADDITIONAL_INDUSTRIES_HEADER"
+			}
+
+			flowcontainer = {
+				visible = "[HasDlcFeature('mp1_charter_companies')]"
+				direction = horizontal
+				spacing = 5
+				ignoreinvisible = yes
+				datamodel = "[CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)]"
+
+				item = {
+					company_type_building_item = {}
+				}
+			}
+
+			custom_tooltip_newline = {}
+
+			custom_tooltip_textbox_with_empty_line = {
+				visible = "[CompanyType.CanProducePrestigeGoods]"
+				text = "DATA_COMPANY_TYPE_NAME_PRESTIGE_GOODS"
+			}
+
+			custom_tooltip_textbox = {
+				text = "COMPANY_PROSPERITY_MODIFIER_HEADER"
+			}
+
+			custom_tooltip_textbox = {
+				text = "COMPANY_TYPE_PROSPERITY_MODIFIER"
+			}
+
+			tooltip_divider = {}
+
+			custom_tooltip_textbox = {
+				text = "GORA_CCI_REQUIREMENTS_HEADER"
+			}
+
+			custom_tooltip_textbox = {
+				visible = "[Not(IsValid(GetPlayer.CreateCompany(CompanyType.Self)))]"
+				text = "CREATE_COMPANY_ERRORS"
+			}
+
+			custom_tooltip_textbox = {
+				visible = "[IsValid(GetPlayer.CreateCompany(CompanyType.Self))]"
+				text = "GORA_CCI_CAN_ESTABLISH"
+			}
+		}
+	}
+
+	type gora_cci_covered_overlay = widget {
+		size = { 41 41 }
+		alwaystransparent = yes
+
+		icon = {
+			size = { 38 38 }
+			position = { 0 0 }
+			texture = "gfx/interface/graph/white.dds"
+			color = { 0.1 0.1 0.1 0.7 }
+			alwaystransparent = yes
+		}
+	}
+
+	type gora_cci_company_badge = button {
+		size = { 18 18 }
+		texture = "[Company.GetCompanyType.GetIcon]"
+		onclick = "[InformationPanelBar.OpenCompanyPanel(Company.Self)]"
+		onrightclick = "[RightClickMenuManager.ShowForBuildingType(BuildingType.AccessSelf)]"
+		using = tooltip_se
+		tooltip = "GORA_CCI_COMPANY_ICON_TOOLTIP"
 	}
 }

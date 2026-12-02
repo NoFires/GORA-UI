@@ -1,0 +1,31 @@
+{
+  "name": "GORA UI+ × Production Method Rework Compat",
+  "id": "3849636501",
+  "version": "1.0.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "Compatibility patch for GORA UI+ and Production Method Rework.",
+  "tags": [
+    "UI",
+    "Compatibility",
+    "1.15"
+  ],
+  "relationships": [
+    {
+      "rel_type": "dependency",
+      "id": "3724865565",
+      "display_name": "GORA UI+",
+      "resource_type": "mod",
+      "version": "*"
+    },
+    {
+      "rel_type": "dependency",
+      "id": "org.prob32.pmr",
+      "display_name": "Production Method Rework",
+      "resource_type": "mod",
+      "version": "*"
+    }
+  ],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "GORA UI+ x Private Sector Construction Compatch",
+  "id": "3732705410",
+  "version": "1.1.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "Compatibility patch for GORA UI+ and [1.15] Private Sector Construction Continued.",
+  "tags": [
+    "UI",
+    "Compatibility",
+    "1.15"
+  ],
+  "relationships": [
+    {
+      "rel_type": "dependency",
+      "id": "3724865565",
+      "display_name": "GORA UI+",
+      "resource_type": "mod",
+      "version": "*"
+    },
+    {
+      "rel_type": "dependency",
+      "id": "private_sector_construction_continued",
+      "display_name": "[1.15] Private Sector Construction Continued",
+      "resource_type": "mod",
+      "version": "*"
+    }
+  ],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}
