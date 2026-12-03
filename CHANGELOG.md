@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.8] - 2026-12-03
+
+- **Treaty of London Journal Entry 1.15 Fix** (11-language `localization/*/replace/00_gora_london_overrides_l_*.yml`, `common/scripted_effects/gora_london_effects.txt`):
+  - Updated `je_conference_of_london_reason` across all 11 languages to Victoria 3 1.15's Global International Situation schema: migrated all 6 conference counters (`participants_var`, `proposal_1`-`4`, `timer`) from obsolete `GetGlobalVariable(...)` calls to `JournalEntry.MakeScope.Var(...).GetValue`, fixing all counts showing permanently as `0`.
+  - Replaced invalid `ROOT.GetCountry.GetCustom(...)` calls with `SCOPE.sCountry('belgium_scope').GetCustom(...)` for `treaty_of_london_coutcome`, `treaty_of_london_acceptance_timer`, and all 44 Great Power vote-flag breakdown entries, restoring both the bottom result sentence and per-proposal GP flag breakdowns (also restored missing Russian flag entries and fixed vanilla Spanish `proposal_1`).
+  - Guarded `set_global_variable` inside `c:XXX ?=` blocks in `gora_london_save_country_refs` to prevent unset-scope assignments for not-yet-formed tags such as `ITA`.
+
 ## [1.4.7] - 2026-12-03
 
 - **Companies Panel Visual Overhaul, Filter Linkage & Performance Fix** (`gui/0_gora_companies_panel.gui`, 11-language `localization/*/gora_companies_filter_l_*.yml`):

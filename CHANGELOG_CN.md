@@ -1,5 +1,12 @@
 # 更新日志
 
+## [1.4.8] - 2026-12-03
+
+- **《伦敦条约》日志条 1.15 本地化修复**（全 11 国语言 `localization/*/replace/00_gora_london_overrides_l_*.yml`、`common/scripted_effects/gora_london_effects.txt`）：
+  - 将全部 11 国语言的 `je_conference_of_london_reason` 同步至 Victoria 3 1.15 全局国际局势日志条格式：6 个会议计数变量（参与列强数、4 项提案威望、剩余月数）从旧版 `GetGlobalVariable(...)` 迁移为 `JournalEntry.MakeScope.Var(...).GetValue`，修复数字恒显示为 `0` 的问题。
+  - 将 `treaty_of_london_coutcome`、`treaty_of_london_acceptance_timer` 以及全部 44 条列强投票国旗明细的 `ROOT.GetCountry.GetCustom(...)` 替换为 `SCOPE.sCountry('belgium_scope').GetCustom(...)`，修复底部结果句缺失结尾与列强投票国旗不显示的问题（同时补全俄语缺失的 44 条国旗明细、修正简中旧版语病与原版西语 `proposal_1` 遗漏）。
+  - 将 `gora_london_save_country_refs` 中的 `set_global_variable` 收入 `c:XXX ?=` 空值安全块内，避免 1836 年尚未建国国家（如 `ITA`）引用空作用域。
+
 ## [1.4.7] - 2026-12-03
 
 - **公司面板视觉重构、筛选联动与帧率大幅优化**（`gui/0_gora_companies_panel.gui` 及全 11 国语言 `localization/*/gora_companies_filter_l_*.yml`）：
