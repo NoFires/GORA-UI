@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.9] - 2026-12-07
+
+- **Company Ownership Style Filter, Row Badges & Performance Tuning** (`gui/0_gora_companies_panel.gui`, 11-language `localization/*/gora_companies_filter_l_*.yml`):
+  - Added a dynamic **Ownership** filter row inside Company Filters with all 5 Victoria 3 company ownership styles (Capitalist, Aristocrat, Bureaucrat, Shopkeeper, Academic) using Pop icons, warm-gold active frames, and a hoverable **Company Category** concept label.
+  - Linked ownership filtering seamlessly across the Not Yet Established company list, all 3 Industry Charter lists, the Global Ranking tab, the **Industry Coverage** grid, and Industry Coverage hover tooltips (zero hardcoded company keys, fully compatible with overhaul mods).
+  - Added a crisp ownership Pop icon badge on the right side of compact company rows, full company cards, and live detail cards so ownership styles are scannable at a glance while sorting.
+  - Added structured 11-language tooltips on both the 5 filter buttons and company row badges detailing per-level Company HQ employment, ownership share ratios, special dividend rules (+25% Government Dividends to Treasury for Bureaucrat-owned, +25% worker dividends for Shopkeeper/Academic-owned, Commercialized Agriculture shift for Aristocrat-owned), and law override rules.
+  - Performance-hardened implementation: single-widget `textbox` texticon badge (`max_update_rate = 64`), one-time `_show` caching of localized category strings (zero runtime `Localize()` calls), physical unmounting of filtered-out company summary/detail subtrees, and `max_update_rate = 32` backoff on `gora_cci_indexer` and `gora_cci_filter_indexer`.
+- **PMR Compatch Sync (v1.0.2)** (`compatches/pmr`):
+  - Rebuilt **GORA UI+ × Production Method Rework Compat** (Workshop `3849636501`) with the Ownership filter row, company list & Ranking linkage, and indexer performance upgrades.
+
 ## [1.4.8] - 2026-12-03
 
 - **Treaty of London Journal Entry 1.15 Fix** (11-language `localization/*/replace/00_gora_london_overrides_l_*.yml`, `common/scripted_effects/gora_london_effects.txt`):

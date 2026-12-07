@@ -40,6 +40,11 @@ types gora_companies_panel
 				on_start = "[GetVariableSystem.Set('gora_cci_fgen', Concatenate('f', Concatenate(GetVariableSystem.Get('gora_cci_f2'), GetVariableSystem.Get('gora_cci_f1'))))]"
 				on_start = "[GetVariableSystem.Set('gora_cci_fphase', Select_CString(GetVariableSystem.HasValue('gora_cci_fphase', 'b'), 'a', 'b'))]"
 				on_start = "[GetVariableSystem.Set('gora_od_active', 'yes')]"
+				on_start = "[GetVariableSystem.Set('gora_cat_cap', Localize('company_category_capitalist_owned'))]"
+				on_start = "[GetVariableSystem.Set('gora_cat_ari', Localize('company_category_aristocrat_owned'))]"
+				on_start = "[GetVariableSystem.Set('gora_cat_bur', Localize('company_category_bureaucrat_owned'))]"
+				on_start = "[GetVariableSystem.Set('gora_cat_sho', Localize('company_category_shopkeeper_owned'))]"
+				on_start = "[GetVariableSystem.Set('gora_cat_aca', Localize('company_category_academic_owned'))]"
 				on_start = "[GetVariableSystem.Clear('hide_current_companies')]"
 				start_sound = {
 					soundeffect = "event:/SFX/UI/SideBar/companies"
@@ -616,11 +621,12 @@ types gora_companies_panel
 								datamodel_reuse_widgets = yes # GORA performance patch: retain item widgets.
 								direction = vertical
 								spacing = 5
+								ignoreinvisible = yes
 
 								item = {
 									gora_od_ordinary_row = {
 										# When YES is selected without a building filter, show charter-capable companies once without mounting nested charter lists.
-										visible = "[Or(Not(GetVariableSystem.Exists('filter_charter_only')), Not(IsDataModelEmpty(CompanyType.GetPotentialBuildingTypes(GetPlayer.Self))))]"
+										visible = "[And(Or(Not(GetVariableSystem.Exists('filter_charter_only')), Not(IsDataModelEmpty(CompanyType.GetPotentialBuildingTypes(GetPlayer.Self)))), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))))]"
 									}
 								}
 							}
@@ -646,12 +652,15 @@ types gora_companies_panel
 									flowcontainer = {
 										direction = vertical
 										datamodel_reuse_widgets = no
-										datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
+										datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
 													And( Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only') ),
 													And( Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')) )
 												), Or3( And( CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'),  IsDataModelEmpty(CompanyType.GetPrestigeGoods) ),
 													And( CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'),  Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods)) ),
 													And( Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')) )
+												), Or3( Not(GetVariableSystem.Exists('gora_owner_val')),
+													GetVariableSystem.HasValue('gora_owner_val', 'None'),
+													EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))
 												)), '(int32)1', '(int32)0'))]"
 
 										item = {
@@ -690,12 +699,15 @@ types gora_companies_panel
 									flowcontainer = {
 										direction = vertical
 										datamodel_reuse_widgets = no
-										datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
+										datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
 													And( Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only') ),
 													And( Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')) )
 												), Or3( And( CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'),  IsDataModelEmpty(CompanyType.GetPrestigeGoods) ),
 													And( CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'),  Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods)) ),
 													And( Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')) )
+												), Or3( Not(GetVariableSystem.Exists('gora_owner_val')),
+													GetVariableSystem.HasValue('gora_owner_val', 'None'),
+													EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))
 												)), '(int32)1', '(int32)0'))]"
 
 										item = {
@@ -734,12 +746,15 @@ types gora_companies_panel
 									flowcontainer = {
 										direction = vertical
 										datamodel_reuse_widgets = no
-										datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
+										datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3( And( CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only') ),
 													And( Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only') ),
 													And( Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')) )
 												), Or3( And( CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'),  IsDataModelEmpty(CompanyType.GetPrestigeGoods) ),
 													And( CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'),  Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods)) ),
 													And( Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')) )
+												), Or3( Not(GetVariableSystem.Exists('gora_owner_val')),
+													GetVariableSystem.HasValue('gora_owner_val', 'None'),
+													EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))
 												)), '(int32)1', '(int32)0'))]"
 
 										item = {
@@ -852,11 +867,13 @@ types gora_companies_panel
 						flowcontainer = {
 							direction = vertical
 							max_update_rate = 16
+							ignoreinvisible = yes
 							datamodel_reuse_widgets = yes
 							datamodel = "[CompaniesPanel.GetCompanies]"
 
 							item = {
 								flowcontainer = {
+									visible = "[Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(Company.GetCompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))]"
 									tooltipwidget = {
 										FancyTooltip_Company = {}
 									}
@@ -1272,6 +1289,114 @@ types gora_companies_panel
 						}
 					}
 				}
+				### GORA UI+ — Company ownership style filter
+				building_browser_filter_line = {
+					parentanchor = hcenter
+					blockoverride "line_background" {}
+
+					blockoverride "line_size" {
+						size = { @panel_width 38 }
+					}
+
+					blockoverride "filter_line_base_alpha" {
+						alpha = 0.85
+					}
+
+					blockoverride "filter_line_active_visible" {
+						visible = "[And(GetVariableSystem.Exists('gora_owner_key'), Not(GetVariableSystem.HasValue('gora_owner_key', 'None')))]"
+					}
+
+					blockoverride "filter_line_label" {
+						text = "GORA_COMPANIES_OWNERSHIP_FILTER"
+					}
+
+					blockoverride "filter_line_buttons" {
+						gora_company_owner_filter_button = {
+							blockoverride "line_button_icon_texture" {
+								texture = "gfx/interface/icons/pops_icons/capitalists.dds"
+							}
+							blockoverride "line_button_tooltip" {
+								tooltip = "GORA_COMPANIES_OWNER_CAPITALIST_TT"
+							}
+							blockoverride "line_button_onclick" {
+								onclick = "[GetVariableSystem.Set('gora_owner_key', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'capitalist'), 'None', 'capitalist'))]"
+								onclick = "[GetVariableSystem.Set('gora_owner_val', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'capitalist'), GetVariableSystem.Get('gora_cat_cap'), 'None'))]"
+								using = gora_cci_sync_filter_onclick
+							}
+							blockoverride "gora_filter_selected" {
+								visible = "[GetVariableSystem.HasValue('gora_owner_key', 'capitalist')]"
+							}
+						}
+
+						gora_company_owner_filter_button = {
+							blockoverride "line_button_icon_texture" {
+								texture = "gfx/interface/icons/pops_icons/aristocrats.dds"
+							}
+							blockoverride "line_button_tooltip" {
+								tooltip = "GORA_COMPANIES_OWNER_ARISTOCRAT_TT"
+							}
+							blockoverride "line_button_onclick" {
+								onclick = "[GetVariableSystem.Set('gora_owner_key', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'aristocrat'), 'None', 'aristocrat'))]"
+								onclick = "[GetVariableSystem.Set('gora_owner_val', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'aristocrat'), GetVariableSystem.Get('gora_cat_ari'), 'None'))]"
+								using = gora_cci_sync_filter_onclick
+							}
+							blockoverride "gora_filter_selected" {
+								visible = "[GetVariableSystem.HasValue('gora_owner_key', 'aristocrat')]"
+							}
+						}
+
+						gora_company_owner_filter_button = {
+							blockoverride "line_button_icon_texture" {
+								texture = "gfx/interface/icons/pops_icons/bureaucrats.dds"
+							}
+							blockoverride "line_button_tooltip" {
+								tooltip = "GORA_COMPANIES_OWNER_BUREAUCRAT_TT"
+							}
+							blockoverride "line_button_onclick" {
+								onclick = "[GetVariableSystem.Set('gora_owner_key', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'bureaucrat'), 'None', 'bureaucrat'))]"
+								onclick = "[GetVariableSystem.Set('gora_owner_val', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'bureaucrat'), GetVariableSystem.Get('gora_cat_bur'), 'None'))]"
+								using = gora_cci_sync_filter_onclick
+							}
+							blockoverride "gora_filter_selected" {
+								visible = "[GetVariableSystem.HasValue('gora_owner_key', 'bureaucrat')]"
+							}
+						}
+
+						gora_company_owner_filter_button = {
+							blockoverride "line_button_icon_texture" {
+								texture = "gfx/interface/icons/pops_icons/shopkeepers.dds"
+							}
+							blockoverride "line_button_tooltip" {
+								tooltip = "GORA_COMPANIES_OWNER_SHOPKEEPER_TT"
+							}
+							blockoverride "line_button_onclick" {
+								onclick = "[GetVariableSystem.Set('gora_owner_key', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'shopkeeper'), 'None', 'shopkeeper'))]"
+								onclick = "[GetVariableSystem.Set('gora_owner_val', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'shopkeeper'), GetVariableSystem.Get('gora_cat_sho'), 'None'))]"
+								using = gora_cci_sync_filter_onclick
+							}
+							blockoverride "gora_filter_selected" {
+								visible = "[GetVariableSystem.HasValue('gora_owner_key', 'shopkeeper')]"
+							}
+						}
+
+						gora_company_owner_filter_button = {
+							blockoverride "line_button_icon_texture" {
+								texture = "gfx/interface/icons/pops_icons/academics.dds"
+							}
+							blockoverride "line_button_tooltip" {
+								tooltip = "GORA_COMPANIES_OWNER_ACADEMIC_TT"
+							}
+							blockoverride "line_button_onclick" {
+								onclick = "[GetVariableSystem.Set('gora_owner_key', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'academic'), 'None', 'academic'))]"
+								onclick = "[GetVariableSystem.Set('gora_owner_val', Select_CString(GetVariableSystem.HasValue('gora_owner_key', 'academic'), GetVariableSystem.Get('gora_cat_aca'), 'None'))]"
+								using = gora_cci_sync_filter_onclick
+							}
+							blockoverride "gora_filter_selected" {
+								visible = "[GetVariableSystem.HasValue('gora_owner_key', 'academic')]"
+							}
+						}
+					}
+				}
 				### GORA UI+ — end Company filter
 
 				### Building filter (collapsed by default to avoid duplicating Industry Coverage grid)
@@ -1412,6 +1537,49 @@ types gora_companies_panel
 			alwaystransparent = yes
 		}
 	}
+
+	type gora_company_owner_filter_button = building_browser_filter_line_button {
+		blockoverride "line_button_icon_size" {
+			size = { 26 26 }
+		}
+
+		blockoverride "line_button_selected" {
+			visible = no
+		}
+
+		icon = {
+			block "gora_filter_selected" {
+				visible = no
+			}
+			size = { 100% 100% }
+			texture = "gfx/interface/graph/white.dds"
+			color = { 0.85 0.68 0.30 0.16 }
+			alwaystransparent = yes
+		}
+
+		icon = {
+			block "gora_filter_selected" {
+				visible = no
+			}
+			size = { 100% 100% }
+			texture = "gfx/interface/icons/ipg_tab_active.dds"
+			spriteType = Corneredstretched
+			spriteborder = { 8 8 }
+			alwaystransparent = yes
+		}
+	}
+
+	# Single-widget ownership badge (uses cached gora_cat_* vars from _show, 0 Localize() calls per row)
+	type gora_company_owner_badge = textbox {
+		max_update_rate = 64
+		size = { 28 28 }
+		align = center|nobaseline
+		fontsize = 26
+		alwaystransparent = no
+		raw_text = "[Select_CString(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_ari')), '@aristocrats!', Select_CString(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_bur')), '@bureaucrats!', Select_CString(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_sho')), '@shopkeepers!', Select_CString(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_aca')), '@academics!', '@capitalists!'))))]"
+		alpha = "[Select_float(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_cap')), '(float)0.55', '(float)1.0')]"
+		tooltip = "[SelectLocalization(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_ari')), 'GORA_COMPANIES_OWNER_ARISTOCRAT_BADGE_TT', SelectLocalization(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_bur')), 'GORA_COMPANIES_OWNER_BUREAUCRAT_BADGE_TT', SelectLocalization(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_sho')), 'GORA_COMPANIES_OWNER_SHOPKEEPER_BADGE_TT', SelectLocalization(EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_cat_aca')), 'GORA_COMPANIES_OWNER_ACADEMIC_BADGE_TT', 'GORA_COMPANIES_OWNER_CAPITALIST_BADGE_TT'))))]"
+	}
 }
 
 # Preserve the native count rendering, but back off unchanged text fetches.
@@ -1491,7 +1659,12 @@ types gora_companies_performance
 					using = company_item_text
 					margin_bottom = 5
 				}	
-			}	
+			}
+
+			gora_company_owner_badge = {
+				parentanchor = right|vcenter
+				position = { -8 0 }
+			}
 		}
 
 		flowcontainer = {
@@ -1674,6 +1847,9 @@ types gora_company_ondemand
             using = default_button
             parentanchor = hcenter
             size = { @panel_width 42 }
+            margin_left = 40
+            margin_right = 40
+            elide = right
             visible = "[Not(GetVariableSystem.Exists('gora_od_full'))]"
             text = "[CompanyType.GetNameNoFormatting]"
             raw_tooltip = "Load this company's live details"
@@ -1684,6 +1860,11 @@ types gora_company_ondemand
                 position = { 5 0 }
                 size = { 30 30 }
                 texture = "[CompanyType.GetIcon]"
+            }
+
+            gora_company_owner_badge = {
+                parentanchor = right|vcenter
+                position = { -10 0 }
             }
         }
 
@@ -1794,13 +1975,13 @@ types gora_company_ondemand
             onclick = "[GetVariableSystem.Set('gora_od_open', 'yes')]"
         }
         blockoverride "gora_od_live_model" {
-            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And(Not(GetVariableSystem.Exists('gora_od_full')), And(And3(GetVariableSystem.Exists('gora_od_open'), EqualTo_string(GetVariableSystem.Get('gora_od_branch'), 'ordinary'), And(EqualTo_string(GetVariableSystem.Get('gora_od_company'), CompanyType.GetNameNoFormatting), EqualTo_string(GetVariableSystem.Get('gora_od_industry'), ''))), Not(GetVariableSystem.Exists('filter_charter_only')))))), '(int32)1', '(int32)0'))]"
+            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And(Not(GetVariableSystem.Exists('gora_od_full')), And3(And3(GetVariableSystem.Exists('gora_od_open'), EqualTo_string(GetVariableSystem.Get('gora_od_branch'), 'ordinary'), And(EqualTo_string(GetVariableSystem.Get('gora_od_company'), CompanyType.GetNameNoFormatting), EqualTo_string(GetVariableSystem.Get('gora_od_industry'), ''))), Not(GetVariableSystem.Exists('filter_charter_only')), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))))))), '(int32)1', '(int32)0'))]"
         }
         blockoverride "gora_od_full_model" {
-            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And(GetVariableSystem.Exists('gora_od_full'), Not(GetVariableSystem.Exists('filter_charter_only'))))), '(int32)1', '(int32)0'))]"
+            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And3(GetVariableSystem.Exists('gora_od_full'), Not(GetVariableSystem.Exists('filter_charter_only')), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))))), '(int32)1', '(int32)0'))]"
         }
         blockoverride "gora_od_summary_model" {
-            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And(Not(GetVariableSystem.Exists('gora_od_full')), And(Not(And3(GetVariableSystem.Exists('gora_od_open'), EqualTo_string(GetVariableSystem.Get('gora_od_branch'), 'ordinary'), And(EqualTo_string(GetVariableSystem.Get('gora_od_company'), CompanyType.GetNameNoFormatting), EqualTo_string(GetVariableSystem.Get('gora_od_industry'), '')))), Not(GetVariableSystem.Exists('filter_charter_only')))))), '(int32)1', '(int32)0'))]"
+            datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('gora_od_active'), And(InformationPanel.IsTabSelected('default'), And(Not(GetVariableSystem.Exists('gora_od_full')), And3(Not(And3(GetVariableSystem.Exists('gora_od_open'), EqualTo_string(GetVariableSystem.Get('gora_od_branch'), 'ordinary'), And(EqualTo_string(GetVariableSystem.Get('gora_od_company'), CompanyType.GetNameNoFormatting), EqualTo_string(GetVariableSystem.Get('gora_od_industry'), '')))), Not(GetVariableSystem.Exists('filter_charter_only')), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val'))))))), '(int32)1', '(int32)0'))]"
         }
     }
 
@@ -1930,7 +2111,12 @@ type gora_od_live_card = flowcontainer {
 					using = company_item_text
 					margin_bottom = 5
 				}	
-			}	
+			}
+
+			gora_company_owner_badge = {
+				parentanchor = right|vcenter
+				position = { -8 0 }
+			}
 		}
 
 		flowcontainer = {
@@ -2101,6 +2287,7 @@ types gora_companies_coverage
 {
 	type gora_cci_indexer = flowcontainer {
 		name = "gora_cci_indexer"
+		max_update_rate = 32
 		alwaystransparent = yes
 		datamodel_reuse_widgets = yes
 		datamodel = "[AccessPlayer.GetCompanies]"
@@ -2134,6 +2321,7 @@ types gora_companies_coverage
 
 	type gora_cci_filter_indexer = flowcontainer {
 		name = "gora_cci_filter_indexer"
+		max_update_rate = 32
 		alwaystransparent = yes
 
 		# Available companies (establishable immediately when requirements are met)
@@ -2149,7 +2337,7 @@ types gora_companies_coverage
 					item = {
 						flowcontainer = {
 							datamodel_reuse_widgets = yes
-							datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'))))), '(int32)1', '(int32)0'))]"
+							datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')))), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))), '(int32)1', '(int32)0'))]"
 
 							item = {
 								flowcontainer = {
@@ -2221,7 +2409,7 @@ types gora_companies_coverage
 					item = {
 						flowcontainer = {
 							datamodel_reuse_widgets = yes
-							datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'))))), '(int32)1', '(int32)0'))]"
+							datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')))), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))), '(int32)1', '(int32)0'))]"
 
 							item = {
 								flowcontainer = {
@@ -2293,7 +2481,7 @@ types gora_companies_coverage
 					item = {
 						flowcontainer = {
 							datamodel_reuse_widgets = yes
-							datamodel = "[DataModelRepeatedItem(Select_int32(And(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'))))), '(int32)1', '(int32)0'))]"
+							datamodel = "[DataModelRepeatedItem(Select_int32(And3(Or3(And(CompanyType.IsFlavoredCompany, CompaniesPanel.IsHistoricalFilterSelected('historical_only')), And(Not(CompanyType.IsFlavoredCompany), CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')), And(Not(CompaniesPanel.IsHistoricalFilterSelected('historical_only')), Not(CompaniesPanel.IsHistoricalFilterSelected('non_historical_only')))), Or3(And(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods'), IsDataModelEmpty(CompanyType.GetPrestigeGoods)), And(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods'), Not(IsDataModelEmpty(CompanyType.GetPrestigeGoods))), And(Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('with_prestige_goods')), Not(CompaniesPanel.IsPrestigeGoodsFilterSelected('without_prestige_goods')))), Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))), '(int32)1', '(int32)0'))]"
 
 							item = {
 								flowcontainer = {
@@ -2662,6 +2850,7 @@ types gora_companies_coverage
 								flowcontainer = {
 									direction = vertical
 									ignoreinvisible = yes
+									visible = "[Or3(Not(GetVariableSystem.Exists('gora_owner_val')), GetVariableSystem.HasValue('gora_owner_val', 'None'), EqualTo_string(CompanyType.GetCategoryName, GetVariableSystem.Get('gora_owner_val')))]"
 
 									flowcontainer = {
 										visible = "[Not(GetVariableSystem.Exists('filter_charter_only'))]"
