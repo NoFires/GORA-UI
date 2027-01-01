@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "Reiht 1 Stufe dieses Gebäudes in jedem unten aufgeführten gültigen Staat in die Baureihe ein.\n\nStaaten, in denen das Spiel Sie nicht bauen lässt, werden übersprungen."
  BC_BUILD_TOOLTIP_5:0 "Reiht 5 Stufen dieses Gebäudes in jedem unten aufgeführten gültigen Staat in die Baureihe ein.\n\nStaaten, in denen das Spiel Sie nicht bauen lässt, werden übersprungen."
  BC_BUILD_TOOLTIP_10:0 "Reiht 10 Stufen dieses Gebäudes in jedem unten aufgeführten gültigen Staat in die Baureihe ein.\n\nStaaten, in denen das Spiel Sie nicht bauen lässt, werden übersprungen."
- BC_BUILD_TOOLTIP_100:0 "100 Stufen gleichzeitig in allen Staaten würden Tausende Aktionen in einem Frame senden und das Spiel einfrieren. Wähle für Build All höchstens 10. Die Schaltfläche eines einzelnen Staates unterstützt weiterhin 100."
+ BC_BUILD_TOOLTIP_100:0 "100 Stufen in allen Staaten hinzuzufügen bedeutet Tausende Bauaufträge, was im späten Spiel sehr lange dauert. Wähle für Build All höchstens 10. Die Schaltfläche eines einzelnen Staates unterstützt weiterhin 100."
+ BC_BUILD_PROGRESS:0 "Stufe [GetVariableSystem.Get('gora_bc_round')] von [GetVariableSystem.Get('gora_bc_goal')] wird eingereiht: bisher [GetVariableSystem.Get('gora_bc_count')] Stufen hinzugefügt"
+ BC_BUILD_CANCEL:0 "Stopp"
+ BC_BUILD_CANCEL_TOOLTIP:0 "Beendet das Hinzufügen von Stufen. Bereits hinzugefügte Stufen bleiben in der Baureihe.\n\nDas Schließen dieses Panels oder eine Änderung der Filter beendet den Vorgang ebenfalls. Die Staatenliste bleibt bis zum Abschluss ausgeblendet, damit das Spiel reaktionsfähig bleibt."

@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "Aşağıda listelenen her geçerli vilayette bu binanın 1 seviyesini inşa sırasına ekler.\n\nOyunun inşaata izin vermediği vilayetler atlanır."
  BC_BUILD_TOOLTIP_5:0 "Aşağıda listelenen her geçerli vilayette bu binanın 5 seviyesini inşa sırasına ekler.\n\nOyunun inşaata izin vermediği vilayetler atlanır."
  BC_BUILD_TOOLTIP_10:0 "Aşağıda listelenen her geçerli vilayette bu binanın 10 seviyesini inşa sırasına ekler.\n\nOyunun inşaata izin vermediği vilayetler atlanır."
- BC_BUILD_TOOLTIP_100:0 "Tüm vilayetlerde aynı anda 100 seviye inşa etmek tek karede binlerce işlem gönderip oyunu dondurabilir. Build All için 10 veya daha azını seçin. Tek vilayet düğmesi 100'ü desteklemeye devam eder."
+ BC_BUILD_TOOLTIP_100:0 "Tüm vilayetlere 100 seviye eklemek binlerce inşa emri gönderir; bu da oyunun geç aşamalarında çok uzun sürer. Build All için 10 veya daha azını seçin. Tek vilayet düğmesi 100'ü desteklemeye devam eder."
+ BC_BUILD_PROGRESS:0 "Seviye [GetVariableSystem.Get('gora_bc_round')] / [GetVariableSystem.Get('gora_bc_goal')] ekleniyor: şimdiye kadar [GetVariableSystem.Get('gora_bc_count')] seviye eklendi"
+ BC_BUILD_CANCEL:0 "Durdur"
+ BC_BUILD_CANCEL_TOOLTIP:0 "Seviye eklemeyi durdurur. Eklenmiş seviyeler inşa sırasında kalmaya devam eder.\n\nBu paneli kapatmak veya bir filtreyi değiştirmek de işlemi durdurur. İşlem tamamlanana kadar vilayet listesi gizlenir; böylece oyun yanıt vermeye devam eder."

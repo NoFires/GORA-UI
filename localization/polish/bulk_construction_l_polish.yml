@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "Dodaje 1 poziom tego budynku do kolejki budowy w każdym prawidłowym obszarze wymienionym poniżej.\n\nObszary, w których gra nie pozwala budować, są pomijane."
  BC_BUILD_TOOLTIP_5:0 "Dodaje 5 poziomów tego budynku do kolejki budowy w każdym prawidłowym obszarze wymienionym poniżej.\n\nObszary, w których gra nie pozwala budować, są pomijane."
  BC_BUILD_TOOLTIP_10:0 "Dodaje 10 poziomów tego budynku do kolejki budowy w każdym prawidłowym obszarze wymienionym poniżej.\n\nObszary, w których gra nie pozwala budować, są pomijane."
- BC_BUILD_TOOLTIP_100:0 "Budowa 100 poziomów we wszystkich obszarach naraz może wysłać tysiące działań w jednej klatce i zawiesić grę. Dla Build All wybierz 10 lub mniej. Przycisk pojedynczego obszaru nadal obsługuje 100."
+ BC_BUILD_TOOLTIP_100:0 "Dodawanie 100 poziomów we wszystkich obszarach oznacza tysiące zleceń budowy, co w późnej fazie gry zajmuje bardzo dużo czasu. Dla Build All wybierz 10 lub mniej. Przycisk pojedynczego obszaru nadal obsługuje 100."
+ BC_BUILD_PROGRESS:0 "Dodawanie poziomu [GetVariableSystem.Get('gora_bc_round')] z [GetVariableSystem.Get('gora_bc_goal')]: dodano już [GetVariableSystem.Get('gora_bc_count')] poziomów"
+ BC_BUILD_CANCEL:0 "Zatrzymaj"
+ BC_BUILD_CANCEL_TOOLTIP:0 "Zatrzymuje dodawanie poziomów. Już dodane poziomy pozostają w kolejce budowy.\n\nZamknięcie tego panelu lub zmiana filtra również zatrzymuje dodawanie. Lista obszarów jest ukryta do zakończenia, aby gra pozostała responsywna."

@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "在下方列出的每个有效地区，各将本建筑的 1 级加入建造队列。\n\n游戏不允许建造的地区会被跳过。"
  BC_BUILD_TOOLTIP_5:0 "在下方列出的每个有效地区，各将本建筑的 5 级加入建造队列。\n\n游戏不允许建造的地区会被跳过。"
  BC_BUILD_TOOLTIP_10:0 "在下方列出的每个有效地区，各将本建筑的 10 级加入建造队列。\n\n游戏不允许建造的地区会被跳过。"
- BC_BUILD_TOOLTIP_100:0 "同时在所有地区建造 100 级会在一帧内提交数千次操作并导致游戏卡死。全部建造请选择 10 或更低等级；单个地区的建造按钮仍支持 100 级。"
+ BC_BUILD_TOOLTIP_100:0 "在所有地区各建造 100 级意味着数千条建造指令，后期需要很长时间。全部建造请选择 10 或更低等级；单个地区的建造按钮仍支持 100 级。"
+ BC_BUILD_PROGRESS:0 "正在加入第 [GetVariableSystem.Get('gora_bc_round')] / [GetVariableSystem.Get('gora_bc_goal')] 级：累计已加入 [GetVariableSystem.Get('gora_bc_count')] 级"
+ BC_BUILD_CANCEL:0 "停止"
+ BC_BUILD_CANCEL_TOOLTIP:0 "停止继续加入。已经加入的等级会保留在建造队列中。\n\n关闭此面板或更改筛选条件也会停止。完成之前会暂时隐藏地区列表，让游戏保持响应。"
