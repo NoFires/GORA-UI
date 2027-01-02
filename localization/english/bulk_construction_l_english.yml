@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "Queue 1 level of this building in every valid state listed below.\n\nStates the game will not let you build in are skipped."
  BC_BUILD_TOOLTIP_5:0 "Queue 5 levels of this building in every valid state listed below.\n\nStates the game will not let you build in are skipped."
  BC_BUILD_TOOLTIP_10:0 "Queue 10 levels of this building in every valid state listed below.\n\nStates the game will not let you build in are skipped."
- BC_BUILD_TOOLTIP_100:0 "Building 100 levels in every state at once can submit thousands of actions in one frame and freeze the game. Select 10 or less for Build All. The individual state button still supports 100."
+ BC_BUILD_TOOLTIP_100:0 "Adding 100 levels in every state means thousands of build orders, which takes a very long time late in the game. Select 10 or less for Build All. The individual state button still supports 100."
+ BC_BUILD_PROGRESS:0 "Queueing level [GetVariableSystem.Get('gora_bc_round')] of [GetVariableSystem.Get('gora_bc_goal')]: [GetVariableSystem.Get('gora_bc_count')] levels added so far"
+ BC_BUILD_CANCEL:0 "Stop"
+ BC_BUILD_CANCEL_TOOLTIP:0 "Stops adding levels. Levels already added stay in the construction queue.\n\nClosing this panel or changing a filter also stops it. The state list is hidden until it finishes, so the game stays responsive."

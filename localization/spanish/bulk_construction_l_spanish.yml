@@ -11,4 +11,7 @@
  BC_BUILD_TOOLTIP_1:0 "Añade 1 nivel de este edificio a la cola de construcción en todos los estados válidos listados abajo.\n\nLos estados en los que el juego no te deja construir se omiten."
  BC_BUILD_TOOLTIP_5:0 "Añade 5 niveles de este edificio a la cola de construcción en todos los estados válidos listados abajo.\n\nLos estados en los que el juego no te deja construir se omiten."
  BC_BUILD_TOOLTIP_10:0 "Añade 10 niveles de este edificio a la cola de construcción en todos los estados válidos listados abajo.\n\nLos estados en los que el juego no te deja construir se omiten."
- BC_BUILD_TOOLTIP_100:0 "Construir 100 niveles en todos los estados a la vez puede enviar miles de acciones en un fotograma y bloquear el juego. Selecciona 10 o menos para Build All. El botón de un estado individual sigue admitiendo 100."
+ BC_BUILD_TOOLTIP_100:0 "Añadir 100 niveles en todos los estados supone miles de órdenes de construcción, lo que en una partida avanzada tarda muchísimo. Selecciona 10 o menos para Build All. El botón de un estado individual sigue admitiendo 100."
+ BC_BUILD_PROGRESS:0 "Añadiendo el nivel [GetVariableSystem.Get('gora_bc_round')] de [GetVariableSystem.Get('gora_bc_goal')]: [GetVariableSystem.Get('gora_bc_count')] niveles añadidos hasta ahora"
+ BC_BUILD_CANCEL:0 "Detener"
+ BC_BUILD_CANCEL_TOOLTIP:0 "Detiene la adición de niveles. Los niveles ya añadidos permanecen en la cola de construcción.\n\nCerrar este panel o cambiar un filtro también lo detiene. La lista de estados permanece oculta hasta que termina, para que el juego siga respondiendo."

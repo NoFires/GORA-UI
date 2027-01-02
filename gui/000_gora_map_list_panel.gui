@@ -41,10 +41,16 @@
 #   (4) Column width / padding tweaks throughout (120→100, 85→70, 105→95) and
 #       fontsize_min bumps — scattered across the 5 extracted types.
 #   (5) Build All plus compact-row click multiplier (1 / 5 / 10 / 100).
-#       Inline action buttons keep every row instantiated at every level. Build
-#       All supports 1 / 5 / 10; its 100 option is disabled because dispatching
-#       100 actions to every valid state in one frame can freeze/assert the game.
-#       CMF's full-row type remains untouched.
+#       行内按钮在每个等级下都保持实例化。Build All（1 / 5 / 10）和单行 100 级
+#       由 gora_bc_controller / gora_bc_worker 分帧提交，每拍最多 gora_bc_cap 条；
+#       运行时卸载列表，并可随时停止。Build All 的 100 级仍然禁用：数千条指令
+#       即使分帧也要很久。CMF 的完整行类型不动。
+#       Inline action buttons keep every row instantiated at every level.
+#       Build All (1 / 5 / 10) and the single-row 100-level button are paced by
+#       gora_bc_controller / gora_bc_worker, at most gora_bc_cap orders per beat.
+#       The list is unmounted while running and the run can be stopped at any
+#       time. Build All at 100 remains disabled: even paced, thousands of orders
+#       would take a very long time. CMF's full-row type remains untouched.
 #
 # KNOWN ISSUE (unconfirmed): switching between the status filter buttons may
 # leave the previous selection active. Stacked onclick properties are NOT the
@@ -58,10 +64,14 @@
 # tweaks (column widths + fontsize_min + the fenced `### GORA UI+` deltas).
 # ─────────────────────────────────────────────────────────────────────────────
 
-# Parser-level @constants — file-scoped in V3. Only 2 panel-width constants
-# referenced; @green_checkmark / @red_cross are text-icons, not parser constants.
+# Parser-level @constants — file-scoped in V3. Only the panel-width constants
+# and the Build All beat duration are referenced; @green_checkmark / @red_cross
+# are text-icons, not parser constants.
 @panel_width = 540
 @panel_width_plus_14 = 554
+# gora_bc_beat：状态机一拍的时长（秒），略短于 60 FPS 的一帧
+# gora_bc_beat: one beat of the state machine in seconds, just under a 60 FPS frame
+@gora_bc_beat = 0.015
 
 types gora_map_list_panel {
 
@@ -72,96 +82,343 @@ types gora_map_list_panel {
 	# option lists for this panel only; other map-list panels keep vanilla reuse.
 	type gora_build_building_map_list_panel_base = map_list_panel {
 		blockoverride "scrollarea_content" {
+			### GORA UI+ — 运行时卸载列表 / unmount the lists while Build All runs
+			# 用 0/1 项的 datamodel 卸载，而不是用 visible 隐藏：这样每次建造指令之后都不必重建
+			# 可见行。运行结束后列表自动恢复。
+			# A 0/1-item datamodel unmounts the rows instead of hiding them, so they are not
+			# rebuilt after every build order. They come back when the run ends.
 			flowcontainer = {
-				onmousehierarchyenter = "[SetCanOpenRightClickContextMenu( Not(MapListPanelManager.HasCurrentInteraction) )]"
-				onmousehierarchyleave = "[SetCanOpenRightClickContextMenu( '(bool)yes' )]"
-				parentanchor = hcenter
 				direction = vertical
-				datamodel = "[MapListPanel.AccessValidOptions]"
+				parentanchor = hcenter
+				datamodel = "[DataModelRepeatedItem(Select_int32(GetVariableSystem.Exists('gora_bc_run'), '(int32)0', '(int32)1'))]"
 				datamodel_reuse_widgets = no
 
-				block "scrollarea_spacing" {}
+				item = {
+					flowcontainer = {
+						direction = vertical
+						parentanchor = hcenter
 
-				block "item" {
-					block "item" {
-						item = {
-							map_list_panel_item = {}
+						flowcontainer = {
+							onmousehierarchyenter = "[SetCanOpenRightClickContextMenu( Not(MapListPanelManager.HasCurrentInteraction) )]"
+							onmousehierarchyleave = "[SetCanOpenRightClickContextMenu( '(bool)yes' )]"
+							parentanchor = hcenter
+							direction = vertical
+							datamodel = "[MapListPanel.AccessValidOptions]"
+							datamodel_reuse_widgets = no
+
+							block "scrollarea_spacing" {}
+
+							block "item" {
+								block "item" {
+									item = {
+										map_list_panel_item = {}
+									}
+								}
+							}
+
+							block "empty_state" {
+								empty_state = {
+									blockoverride "visible" {
+										visible = "[IsDataModelEmpty(MapListPanel.AccessValidOptions)]"
+									}
+									blockoverride "text" {
+										text = "MAP_LIST_NO_AVAILABLE_OPTIONS"
+									}
+								}
+							}
+						}
+
+						widget = {
+							size = { 10 10 }
+						}
+
+						section_header_button = {
+							visible = "[GreaterThan_int32(GetDataModelSize(MapListPanel.AccessFailedOptions), '(int32)0')]"
+							blockoverride "left_text" { text = "FAILED_OPTIONS" }
+							blockoverride "onclick" { onclick = "[MapListPanelManager.ToggleFailedOptions]" }
+							blockoverride "onclick_showmore" { visible = "[Not(MapListPanelManager.IsShowingFailedOptions)]" }
+							blockoverride "onclick_showless" { visible = "[MapListPanelManager.IsShowingFailedOptions]" }
+						}
+
+						flowcontainer = {
+							direction = vertical
+							parentanchor = hcenter
+							visible = "[And( MapListPanelManager.IsShowingFailedOptions, Not(IsDataModelEmpty(MapListPanel.AccessFailedOptions)))]"
+							datamodel = "[MapListPanel.AccessFailedOptions]"
+							datamodel_reuse_widgets = no
+
+							block "item" {
+								item = { map_list_panel_item = {} }
+							}
+						}
+
+						section_header_button = {
+							visible = "[GreaterThan_int32(GetDataModelSize(MapListPanel.AccessInvalidOptions), '(int32)0')]"
+							blockoverride "left_text" { text = "INVALID_OPTIONS" }
+							blockoverride "onclick" { onclick = "[MapListPanelManager.ToggleInvalidOptions]" }
+							blockoverride "onclick_showmore" { visible = "[Not(MapListPanelManager.IsShowingInvalidOptions)]" }
+							blockoverride "onclick_showless" { visible = "[MapListPanelManager.IsShowingInvalidOptions]" }
+						}
+
+						flowcontainer = {
+							direction = vertical
+							parentanchor = hcenter
+							visible = "[And( MapListPanelManager.IsShowingInvalidOptions, Not(IsDataModelEmpty(MapListPanel.AccessInvalidOptions)))]"
+							datamodel = "[MapListPanel.AccessInvalidOptions]"
+							datamodel_reuse_widgets = no
+
+							block "item" {
+								item = { map_list_panel_item = {} }
+							}
+						}
+
+						widget = {
+							size = { 10 10 }
 						}
 					}
 				}
-
-				block "empty_state" {
-					empty_state = {
-						blockoverride "visible" {
-							visible = "[IsDataModelEmpty(MapListPanel.AccessValidOptions)]"
-						}
-						blockoverride "text" {
-							text = "MAP_LIST_NO_AVAILABLE_OPTIONS"
-						}
-					}
-				}
 			}
+			### /GORA UI+
+		}
+	}
 
-			widget = {
-				size = { 10 10 }
-			}
+	### GORA UI+ — 全部建造分帧状态机 / frame-paced Build All
+	# MapListOption.OnClick 是一条原生建造指令，后期每条要几十毫秒；在同一帧里提交
+	# “地区数 x 级数”条会让游戏长时间无响应。这里改成每拍最多提交 gora_bc_cap 条，
+	# 两拍之间至少隔一帧：画面照常刷新，随时可以停止。引擎的总工作量不会减少。
+	# One OnClick is one native build order and can cost tens of ms late in the game, so
+	# submitting states x levels of them in one frame freezes it. This submits at most
+	# gora_bc_cap orders per beat with at least one frame in between: the game keeps
+	# drawing and the run can be stopped. The engine's total work is not reduced.
+	#
+	# 流程 / Flow: start -> tick -> poll (every worker) -> exec -> wait -> tick ... -> end
+	#
+	# 变量（省略前缀 gora_bc_）/ Variables (gora_bc_ prefix omitted):
+	#   run, stop         运行中；已请求停止 / running; stop requested
+	#   scope, goal       'all' 或单个地区 ID；每个地区要加的级数 / 'all' or one state ID; levels per state
+	#   round, tag        正在加第几级；“代次_级数” / level being queued; "generation_level"
+	#   done_<ID>         等于 tag 表示该地区这一级已提交 / equals tag once the state got this level
+	#   cap, used         每拍名额；本拍已用 / orders allowed per beat; taken this beat
+	#   hit, any          本拍、本轮是否有提交 / any order this beat; this round
+	#   seen, peak, full  已加上这一级的地区数：本拍看到的、本轮峰值、上一轮峰值（一元计数，0xxx 表示 3）
+	#                     states that have this level: seen this beat, this round's best, last round's best (unary)
+	#   miss              连续没有提交的拍数 / consecutive beats without an order
+	#   type, ctx         启动时的建筑；上一拍的筛选条件 / building at start; filters on the last beat
+	#   inc_<d>           “加一”查表，GUI 变量只有字符串 / digit + 1 lookup; GUI variables are strings
+	type gora_bc_controller = widget {
+		size = { 1 1 }
 
-			section_header_button = {
-				visible = "[GreaterThan_int32(GetDataModelSize(MapListPanel.AccessFailedOptions), '(int32)0')]"
-				blockoverride "left_text" { text = "FAILED_OPTIONS" }
-				blockoverride "onclick" { onclick = "[MapListPanelManager.ToggleFailedOptions]" }
-				blockoverride "onclick_showmore" { visible = "[Not(MapListPanelManager.IsShowingFailedOptions)]" }
-				blockoverride "onclick_showless" { visible = "[MapListPanelManager.IsShowingFailedOptions]" }
-			}
+		# 读档或界面重建后清掉残留的运行标记，否则列表会一直不显示
+		# Clear a stale run flag after a reload, or the lists would stay unmounted
+		state = {
+			name = gora_bc_init
+			trigger_on_create = yes
+			duration = 0
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('gora_bc_run')]"
+		}
+		state = {
+			name = gora_bc_start
+			duration = @gora_bc_beat
+			alpha = 1
+			# “加一”查表；空串按 0 处理，多位数逐位进位 / digit + 1 lookup; an empty digit counts as 0
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_', '1')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_0', '1')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_1', '2')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_2', '3')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_3', '4')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_4', '5')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_5', '6')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_6', '7')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_7', '8')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_8', '9')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_inc_9', '0')]"
+			# 每次启动换一个代次，以前留下的 done_<ID> 随之失效 / a new generation voids old done marks
+			on_start = "[GetVariableSystem.Set('gora_bc_g1', Select_CString(GetVariableSystem.Exists('gora_bc_g1'), GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_g1'))), '1'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_g2', Select_CString(GetVariableSystem.Exists('gora_bc_g2'), Select_CString(GetVariableSystem.HasValue('gora_bc_g1', '0'), GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_g2'))), GetVariableSystem.Get('gora_bc_g2')), '0'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_gen', Concatenate(GetVariableSystem.Get('gora_bc_g2'), GetVariableSystem.Get('gora_bc_g1')))]"
+			# 从第 1 级开始 / start with level 1
+			on_start = "[GetVariableSystem.Set('gora_bc_r1', '1')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_r2', '')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_r3', '')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_round', '1')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_tag', Concatenate(GetVariableSystem.Get('gora_bc_gen'), '_1'))]"
+			# 已加入的级数，只用于显示 / levels added so far, display only
+			on_start = "[GetVariableSystem.Set('gora_bc_n1', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_n2', '')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_n3', '')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_n4', '')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_count', '0')]"
+			# 判断一轮是否结束用的计数 / counters for the end-of-round check
+			on_start = "[GetVariableSystem.Set('gora_bc_miss', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_any', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_hit', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_seen', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_peak', '0')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_full', '0')]"
+			# 每拍名额，唯一需要调的参数（1-9）/ orders per beat, the only tuning knob (1-9)
+			on_start = "[GetVariableSystem.Set('gora_bc_cap', '2')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_used', GetVariableSystem.Get('gora_bc_cap'))]"
+			# 记住启动时的建筑，运行中换了建筑就停 / remember the building; changing it stops the run
+			on_start = "[GetVariableSystem.Set('gora_bc_type', MapListBuildingPanel.GetBuildingType.GetKey)]"
+			on_start = "[GetVariableSystem.Clear('gora_bc_ctx')]"
+			on_start = "[GetVariableSystem.Clear('gora_bc_stop')]"
+			on_start = "[GetVariableSystem.Set('gora_bc_run', '1')]"
+			on_finish = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_stop'), 'gora_bc_end', 'gora_bc_tick'))]"
+		}
+		# 只有循环末端才清除 run：停止后立刻重新开始，也不会同时跑两条循环
+		# Only the end of the chain clears run, so a quick restart can never start a second loop
+		state = {
+			name = gora_bc_end
+			duration = 0
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('gora_bc_run')]"
+		}
+		state = {
+			name = gora_bc_tick
+			duration = @gora_bc_beat
+			alpha = 1
+			# 结算上一拍 / settle the previous beat
+			on_start = "[GetVariableSystem.Set('gora_bc_miss', Select_CString(GetVariableSystem.HasValue('gora_bc_hit', '1'), '0', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_miss')))))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_any', '1', GetVariableSystem.HasValue('gora_bc_hit', '1'))]"
+			# 本轮结束的条件：连续 9 拍没有提交；单地区模式提交了一次；或者没有 worker 要建，且已加上
+			# 这一级的地区数追平上一轮。列表刷新时 worker 会暂时缺席，行也可能暂时不可点，所以只凭一拍
+			# 空闲不能断定本轮已完成。
+			# Round over: 9 beats without an order; one order in single-state mode; or nobody wants to build
+			# and as many states have this level as got the previous one. Workers can be missing while the
+			# list refreshes and a row can be briefly unclickable, so a single idle beat proves nothing.
+			on_start = "[GetVariableSystem.Set('gora_bc_turn', Select_CString(Or3(GetVariableSystem.HasValue('gora_bc_miss', '9'), And(Not(GetVariableSystem.HasValue('gora_bc_scope', 'all')), GetVariableSystem.HasValue('gora_bc_hit', '1')), And3(GetVariableSystem.HasValue('gora_bc_used', '0'), Not(GetVariableSystem.HasValue('gora_bc_seen', '0')), GetVariableSystem.HasValue('gora_bc_seen', GetVariableSystem.Get('gora_bc_full')))), '1', '0'))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_full', GetVariableSystem.Get('gora_bc_peak'), GetVariableSystem.HasValue('gora_bc_turn', '1'))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_peak', '0', GetVariableSystem.HasValue('gora_bc_turn', '1'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_hit', '0')]"
+			# 建筑或筛选条件变了就停，避免建到玩家没有看到的地区
+			# Stop when the building or a filter changes, so no unlisted state gets built in
+			on_start = "[GetVariableSystem.SetIf('gora_bc_stop', '1', Not(GetVariableSystem.HasValue('gora_bc_type', MapListBuildingPanel.GetBuildingType.GetKey)))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_now', Concatenate3(Select_CString(MapListBuildingPanel.HasFilter('domestic'), 'd', Select_CString(MapListBuildingPanel.HasFilter('abroad'), 'f', 'a')), Concatenate(Select_CString(GetVariableSystem.HasValue('show_only_incorporated', 'true'), '1', '0'), Select_CString(GetVariableSystem.HasValue('show_only_unincorporated', 'true'), '1', '0')), Concatenate(Select_CString(GetVariableSystem.HasValue('show_only_vassals', 'true'), '1', '0'), Select_CString(GetVariableSystem.HasValue('show_only_efficient', 'true'), '1', '0'))))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_stop', '1', And(GetVariableSystem.Exists('gora_bc_ctx'), Not(GetVariableSystem.HasValue('gora_bc_ctx', GetVariableSystem.Get('gora_bc_now')))))]"
+			# 这一轮没有地区可建，或已达到目标级数 / nothing left to build, or goal reached
+			on_start = "[GetVariableSystem.SetIf('gora_bc_stop', '1', And(GetVariableSystem.HasValue('gora_bc_turn', '1'), Or(GetVariableSystem.HasValue('gora_bc_any', '0'), GetVariableSystem.HasValue('gora_bc_round', GetVariableSystem.Get('gora_bc_goal')))))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_turn', '0', GetVariableSystem.Exists('gora_bc_stop'))]"
+			# 进入下一级 / move on to the next level
+			on_start = "[GetVariableSystem.SetIf('gora_bc_r1', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_r1'))), GetVariableSystem.HasValue('gora_bc_turn', '1'))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_r2', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_r2'))), And(GetVariableSystem.HasValue('gora_bc_turn', '1'), GetVariableSystem.HasValue('gora_bc_r1', '0')))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_r3', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_r3'))), And3(GetVariableSystem.HasValue('gora_bc_turn', '1'), GetVariableSystem.HasValue('gora_bc_r1', '0'), GetVariableSystem.HasValue('gora_bc_r2', '0')))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_round', Concatenate3(GetVariableSystem.Get('gora_bc_r3'), GetVariableSystem.Get('gora_bc_r2'), GetVariableSystem.Get('gora_bc_r1')))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_tag', Concatenate3(GetVariableSystem.Get('gora_bc_gen'), '_', GetVariableSystem.Get('gora_bc_round')))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_any', '0', GetVariableSystem.HasValue('gora_bc_turn', '1'))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_miss', '0', GetVariableSystem.HasValue('gora_bc_turn', '1'))]"
+			# 开放本拍名额并轮询；要停止时名额保持用尽 / open the quota and poll; keep it used up when stopping
+			on_start = "[GetVariableSystem.Set('gora_bc_used', Select_CString(GetVariableSystem.Exists('gora_bc_stop'), GetVariableSystem.Get('gora_bc_cap'), '0'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_ctx', GetVariableSystem.Get('gora_bc_now'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_seen', '0')]"
+			on_start = "[PdxGuiTriggerAllAnimations('gora_bc_poll')]"
+			on_finish = "[PdxGuiWidget.FindChild('gora_bc_pause').TriggerAnimation('gora_bc_wait')]"
+		}
 
-			flowcontainer = {
-				direction = vertical
-				parentanchor = hcenter
-				visible = "[And( MapListPanelManager.IsShowingFailedOptions, Not(IsDataModelEmpty(MapListPanel.AccessFailedOptions)))]"
-				datamodel = "[MapListPanel.AccessFailedOptions]"
-				datamodel_reuse_widgets = no
-
-				block "item" {
-					item = { map_list_panel_item = {} }
-				}
-			}
-
-			section_header_button = {
-				visible = "[GreaterThan_int32(GetDataModelSize(MapListPanel.AccessInvalidOptions), '(int32)0')]"
-				blockoverride "left_text" { text = "INVALID_OPTIONS" }
-				blockoverride "onclick" { onclick = "[MapListPanelManager.ToggleInvalidOptions]" }
-				blockoverride "onclick_showmore" { visible = "[Not(MapListPanelManager.IsShowingInvalidOptions)]" }
-				blockoverride "onclick_showless" { visible = "[MapListPanelManager.IsShowingInvalidOptions]" }
-			}
-
-			flowcontainer = {
-				direction = vertical
-				parentanchor = hcenter
-				visible = "[And( MapListPanelManager.IsShowingInvalidOptions, Not(IsDataModelEmpty(MapListPanel.AccessInvalidOptions)))]"
-				datamodel = "[MapListPanel.AccessInvalidOptions]"
-				datamodel_reuse_widgets = no
-
-				block "item" {
-					item = { map_list_panel_item = {} }
-				}
-			}
-
-			widget = {
-				size = { 10 10 }
+		# 隔帧屏障：放在子控件上，保证每帧最多一拍 / frame barrier on a child: at most one beat per frame
+		widget = {
+			name = "gora_bc_pause"
+			size = { 1 1 }
+			state = {
+				name = gora_bc_wait
+				duration = @gora_bc_beat
+				alpha = 1
+				on_finish = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_stop'), 'gora_bc_end', 'gora_bc_tick'))]"
 			}
 		}
 	}
 
+	# 每个有效地区一个隐藏 worker，每拍最多提交自己的一级 / one hidden worker per valid state
+	type gora_bc_worker = widget {
+		size = { 1 1 }
+
+		# 逐步收窄 pick：在范围内 -> 通过行筛选 -> 有名额、这一级未提交、可点击
+		# Narrow pick step by step: in scope -> passes the row filters -> quota left, not done, clickable
+		# GetIDString 需要非 const 的 State，所以 ID 走 Access* 取。写成 GetBuildingData.GetState 时
+		# 引擎会丢弃整条语句（error.log: requires non const promote），worker 就选不中任何地区。
+		# GetIDString needs a non-const State, hence the Access* path for IDs. With GetBuildingData.GetState
+		# the engine drops the whole statement ("requires non const promote" in error.log).
+		state = {
+			name = gora_bc_poll
+			duration = 0
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('gora_bc_pick', Select_CString(Or(GetVariableSystem.HasValue('gora_bc_scope', 'all'), GetVariableSystem.HasValue('gora_bc_scope', MapListOption.AccessBuildingData.AccessState.GetIDString)), '1', '0'))]"
+			# 条件必须与下方 blockoverride "item" 中行的 visible 保持一致
+			# Must stay identical to the row's visible expression in blockoverride "item" below
+			on_start = "[GetVariableSystem.SetIf('gora_bc_pick', '0', Not(And( Or( MapListBuildingPanel.HasFilter('all'), Or( And( MapListBuildingPanel.HasFilter('domestic'), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self) ), And( MapListBuildingPanel.HasFilter('abroad'), Not(ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self)) ) ) ), And( Or( Not(GetVariableSystem.HasValue('show_only_incorporated', 'true')), MapListOption.GetBuildingData.GetState.IsIncorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_unincorporated', 'true')), MapListOption.GetBuildingData.GetState.IsUnincorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_vassals', 'true')), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner.GetOverlord, GetPlayer.Self) ), Or( Not(GetVariableSystem.HasValue('show_only_efficient', 'true')), GreaterThan_CFixedPoint( MapListOption.GetBuildingData.GetState.GetConstructionEfficiencyForBuildingType(MapListBuildingPanel.GetBuildingType), '(CFixedPoint)-0.01' ) ) ) ) ) )))]"
+			# 统计已加上这一级的地区 / count the states that already have this level
+			on_start = "[GetVariableSystem.SetIf('gora_bc_seen', Concatenate(GetVariableSystem.Get('gora_bc_seen'), 'x'), And(GetVariableSystem.HasValue('gora_bc_pick', '1'), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_peak', GetVariableSystem.Get('gora_bc_seen'), GetVariableSystem.HasValue('gora_bc_seen', Concatenate(GetVariableSystem.Get('gora_bc_peak'), 'x')))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_pick', '0', Or3(GetVariableSystem.HasValue('gora_bc_used', GetVariableSystem.Get('gora_bc_cap')), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag')), Not(MapListOption.CanClick)))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_used', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_used'))), GetVariableSystem.HasValue('gora_bc_pick', '1'))]"
+			on_start = "[PdxGuiWidget.FindChild('gora_bc_gate').TriggerAnimation(Select_CString(GetVariableSystem.HasValue('gora_bc_pick', '1'), 'gora_bc_exec', 'gora_bc_skip'))]"
+		}
+		# GUI 没有条件语句：用 Select 决定触发 exec 还是 skip / no if here: Select picks exec or skip
+		widget = {
+			name = "gora_bc_gate"
+			size = { 1 1 }
+			state = {
+				name = gora_bc_skip
+				duration = 0
+				alpha = 1
+			}
+			state = {
+				name = gora_bc_exec
+				duration = 0
+				alpha = 1
+				# 先记账，最后才提交原生指令 / book-keeping first, the native order last
+				on_start = "[GetVariableSystem.Set(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))]"
+				on_start = "[GetVariableSystem.Set('gora_bc_hit', '1')]"
+				on_start = "[GetVariableSystem.Set('gora_bc_n1', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n1'))))]"
+				on_start = "[GetVariableSystem.SetIf('gora_bc_n2', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n2'))), GetVariableSystem.HasValue('gora_bc_n1', '0'))]"
+				on_start = "[GetVariableSystem.SetIf('gora_bc_n3', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n3'))), And(GetVariableSystem.HasValue('gora_bc_n1', '0'), GetVariableSystem.HasValue('gora_bc_n2', '0')))]"
+				on_start = "[GetVariableSystem.SetIf('gora_bc_n4', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n4'))), And3(GetVariableSystem.HasValue('gora_bc_n1', '0'), GetVariableSystem.HasValue('gora_bc_n2', '0'), GetVariableSystem.HasValue('gora_bc_n3', '0')))]"
+				on_start = "[GetVariableSystem.Set('gora_bc_count', Concatenate(Concatenate(GetVariableSystem.Get('gora_bc_n4'), GetVariableSystem.Get('gora_bc_n3')), Concatenate(GetVariableSystem.Get('gora_bc_n2'), GetVariableSystem.Get('gora_bc_n1'))))]"
+				on_start = "[MapListOption.OnClick]"
+			}
+		}
+	}
+	### /GORA UI+
+
 	type build_building_map_list_panel = gora_build_building_map_list_panel_base {
 		name = "build_building_map_list_panel"
-		# Match the original Bulk Construction implementation: the panel and its
-		# hidden workers must survive each native build action. The visible option
-		# lists in gora_build_building_map_list_panel_base still opt out of reuse
-		# individually so the 1.14 location-filter refresh fix remains intact.
+
+		### GORA UI+ — 关闭面板时中止运行 / abort the run when the panel closes
+		state = {
+			name = _hide
+			duration = 0
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('gora_bc_stop', '1')]"
+			on_start = "[GetVariableSystem.Clear('gora_bc_run')]"
+			on_start = "[PdxGuiInterruptAllAnimations('gora_bc_start')]"
+			on_start = "[PdxGuiInterruptAllAnimations('gora_bc_tick')]"
+			on_start = "[PdxGuiInterruptAllAnimations('gora_bc_wait')]"
+		}
+		### /GORA UI+
+
+		# 面板本身保持控件复用；可见列表和 Build All 的 worker 列表各自单独设为不复用，
+		# 因此 1.14 的地点筛选刷新修复不受影响。
+		# The panel itself keeps widget reuse. The visible option lists and the Build All
+		# worker list opt out individually, so the 1.14 location-filter refresh fix is intact.
 		datamodel_reuse_widgets = yes
 
 		blockoverride "headers" {
 			direction = vertical
+
+			### GORA UI+ — 重新打开时清掉残留状态 / clear stale state when reopening
+			# 放在 headers 里，是为了不覆盖基类根部带音效的 _show
+			# Kept inside headers so the base panel's root _show sound is not overridden
+			state = {
+				name = _show
+				duration = 0
+				alpha = 1
+				on_start = "[GetVariableSystem.Set('gora_bc_stop', '1')]"
+				on_start = "[GetVariableSystem.Clear('gora_bc_run')]"
+				on_start = "[PdxGuiInterruptAllAnimations('gora_bc_start')]"
+				on_start = "[PdxGuiInterruptAllAnimations('gora_bc_tick')]"
+				on_start = "[PdxGuiInterruptAllAnimations('gora_bc_wait')]"
+			}
+			### /GORA UI+
 
 			construction_filters = {}
 
@@ -233,110 +490,95 @@ types gora_map_list_panel {
 					}
 				}
 
+				# 运行中再点会广播一个故意没有定义的状态名 gora_bc_none，等于什么都不做
+				# Clicking again while a run is active broadcasts the deliberately undefined
+				# gora_bc_none state, which does nothing
 				button = {
-					visible = "[Not(Or(GetVariableSystem.HasValue('bc_levels', '5'), Or(GetVariableSystem.HasValue('bc_levels', '10'), GetVariableSystem.HasValue('bc_levels', '100'))))]"
+					visible = "[And(Not(GetVariableSystem.Exists('gora_bc_run')), Not(Or(GetVariableSystem.HasValue('bc_levels', '5'), Or(GetVariableSystem.HasValue('bc_levels', '10'), GetVariableSystem.HasValue('bc_levels', '100')))))]"
 					size = { 500 30 }
 					using = default_button
 					text = "BC_BUILD_BUTTON_1"
 					tooltip = "BC_BUILD_TOOLTIP_1"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_1')]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_scope', 'all', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_goal', '1', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_run'), 'gora_bc_none', 'gora_bc_start'))]"
 				}
 
 				button = {
-					visible = "[GetVariableSystem.HasValue('bc_levels', '5')]"
+					visible = "[And(Not(GetVariableSystem.Exists('gora_bc_run')), GetVariableSystem.HasValue('bc_levels', '5'))]"
 					size = { 500 30 }
 					using = default_button
 					text = "BC_BUILD_BUTTON_5"
 					tooltip = "BC_BUILD_TOOLTIP_5"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_1')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_2')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_3')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_4')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_5')]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_scope', 'all', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_goal', '5', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_run'), 'gora_bc_none', 'gora_bc_start'))]"
 				}
 
 				button = {
-					visible = "[GetVariableSystem.HasValue('bc_levels', '10')]"
+					visible = "[And(Not(GetVariableSystem.Exists('gora_bc_run')), GetVariableSystem.HasValue('bc_levels', '10'))]"
 					size = { 500 30 }
 					using = default_button
 					text = "BC_BUILD_BUTTON_10"
 					tooltip = "BC_BUILD_TOOLTIP_10"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_1')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_2')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_3')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_4')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_5')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_6')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_7')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_8')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_9')]"
-					onclick = "[PdxGuiTriggerAllAnimations('bc_bulk_build_10')]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_scope', 'all', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[GetVariableSystem.SetIf('gora_bc_goal', '10', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+					onclick = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_run'), 'gora_bc_none', 'gora_bc_start'))]"
 				}
 
 				button = {
-					visible = "[GetVariableSystem.HasValue('bc_levels', '100')]"
+					visible = "[And(Not(GetVariableSystem.Exists('gora_bc_run')), GetVariableSystem.HasValue('bc_levels', '100'))]"
 					size = { 500 30 }
 					using = default_button
 					text = "BC_BUILD_BUTTON_100"
 					tooltip = "BC_BUILD_TOOLTIP_100"
 					enabled = no
 				}
+
+				# 进度与停止按钮 / progress and stop buttons
+				button = {
+					visible = "[GetVariableSystem.Exists('gora_bc_run')]"
+					size = { 500 30 }
+					using = default_button
+					text = "BC_BUILD_PROGRESS"
+					enabled = no
+				}
+
+				button = {
+					visible = "[GetVariableSystem.Exists('gora_bc_run')]"
+					size = { 500 30 }
+					using = default_button
+					text = "BC_BUILD_CANCEL"
+					tooltip = "BC_BUILD_CANCEL_TOOLTIP"
+					onclick = "[GetVariableSystem.Set('gora_bc_stop', '1')]"
+				}
 			}
 
-			# One worker per valid location. Each state performs exactly one native
-			# action; the 5/10 buttons trigger multiple states, matching the proven
-			# original implementation. Build All at 100 is intentionally disabled.
+			# worker 只在运行期间挂载：空闲时面板里没有任何 worker，停止时尚未执行的状态也随之
+			# 销毁。它们不复用控件，否则可能在“轮询”和“提交”之间被改绑到另一个地区。控制器放在
+			# datamodel 之外，并排在 worker 前面。
+			# Workers are mounted only while a run is active, so an idle panel carries none and
+			# stopping also drops whatever is still pending. They do not reuse widgets: a reused
+			# one could be rebound to another state between poll and exec. The controller stays
+			# outside the datamodel and before the workers.
 			widget = {
 				size = { 1 1 }
 
+				gora_bc_controller = {}
+
 				flowcontainer = {
 					direction = vertical
-					datamodel = "[MapListPanel.AccessValidOptions]"
-					datamodel_reuse_widgets = yes
+					datamodel = "[DataModelRepeatedItem(Select_int32(GetVariableSystem.Exists('gora_bc_run'), '(int32)1', '(int32)0'))]"
+					datamodel_reuse_widgets = no
 
 					item = {
-						widget = {
-							size = { 1 1 }
+						flowcontainer = {
+							direction = vertical
+							datamodel = "[MapListPanel.AccessValidOptions]"
+							datamodel_reuse_widgets = no
 
-							state = {
-								name = bc_bulk_build_1
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_2
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_3
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_4
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_5
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_6
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_7
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_8
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_9
-								on_start = "[MapListOption.OnClick]"
-							}
-							state = {
-								name = bc_bulk_build_10
-								on_start = "[MapListOption.OnClick]"
+							item = {
+								gora_bc_worker = {}
 							}
 						}
 					}
@@ -359,6 +601,7 @@ types gora_map_list_panel {
 					### GORA UI+ — gate each row on the 4 state filters (AND-chain).
 					### Short-circuits via the leading `Not(HasValue('...', 'true'))`
 					### so an unused filter doesn't pay for the state lookup.
+					### gora_bc_worker 里有一份相同的条件，修改时两处要一起改 (keep in sync with the copy in gora_bc_worker)
 					visible = "[And( Or( MapListBuildingPanel.HasFilter('all'), Or( And( MapListBuildingPanel.HasFilter('domestic'), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self) ), And( MapListBuildingPanel.HasFilter('abroad'), Not(ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self)) ) ) ), And( Or( Not(GetVariableSystem.HasValue('show_only_incorporated', 'true')), MapListOption.GetBuildingData.GetState.IsIncorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_unincorporated', 'true')), MapListOption.GetBuildingData.GetState.IsUnincorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_vassals', 'true')), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner.GetOverlord, GetPlayer.Self) ), Or( Not(GetVariableSystem.HasValue('show_only_efficient', 'true')), GreaterThan_CFixedPoint( MapListOption.GetBuildingData.GetState.GetConstructionEfficiencyForBuildingType(MapListBuildingPanel.GetBuildingType), '(CFixedPoint)-0.01' ) ) ) ) ) )]"
 
 					construction_interaction_item_condensed = {
@@ -782,106 +1025,15 @@ types gora_map_list_panel {
 				parentanchor = vcenter
 				tooltip = "[MapListOption.GetTooltip]"
 				enabled = "[MapListOption.CanClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
-				onclick = "[MapListOption.OnClick]"
+				# 100 级也走分帧状态机（原来是一帧内 100 次 OnClick）；启动后列表会在
+				# 光标下面被卸载，离开事件可能不再触发，所以这里主动恢复右键菜单。
+				# The 100-level button also uses the paced state machine (it used to fire
+				# 100 OnClicks in one frame); after starting, the list is unmounted under
+				# the cursor so the leave event may not fire, hence restoring right-click.
+				onclick = "[GetVariableSystem.SetIf('gora_bc_scope', MapListOption.AccessBuildingData.AccessState.GetIDString, Not(GetVariableSystem.Exists('gora_bc_run')))]"
+				onclick = "[GetVariableSystem.SetIf('gora_bc_goal', '100', Not(GetVariableSystem.Exists('gora_bc_run')))]"
+				onclick = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_run'), 'gora_bc_none', 'gora_bc_start'))]"
+				onclick = "[SetCanOpenRightClickContextMenu( '(bool)yes' )]"
 				onrightclick = "[MapListOption.OnRightClick]"
 				onmousehierarchyenter = "[MapListOption.OnMouseEnter]"
 				onmousehierarchyleave = "[MapListOption.OnMouseLeave]"
