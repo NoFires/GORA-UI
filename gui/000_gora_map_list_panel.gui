@@ -334,18 +334,22 @@ types gora_map_list_panel {
 
 		# 逐步收窄 pick：在范围内 -> 通过行筛选 -> 有名额、这一级未提交、可点击
 		# Narrow pick step by step: in scope -> passes the row filters -> quota left, not done, clickable
+		# GetIDString 需要非 const 的 State，所以 ID 走 Access* 取。写成 GetBuildingData.GetState 时
+		# 引擎会丢弃整条语句（error.log: requires non const promote），worker 就选不中任何地区。
+		# GetIDString needs a non-const State, hence the Access* path for IDs. With GetBuildingData.GetState
+		# the engine drops the whole statement ("requires non const promote" in error.log).
 		state = {
 			name = gora_bc_poll
 			duration = 0
 			alpha = 1
-			on_start = "[GetVariableSystem.Set('gora_bc_pick', Select_CString(Or(GetVariableSystem.HasValue('gora_bc_scope', 'all'), GetVariableSystem.HasValue('gora_bc_scope', MapListOption.GetBuildingData.GetState.GetIDString)), '1', '0'))]"
+			on_start = "[GetVariableSystem.Set('gora_bc_pick', Select_CString(Or(GetVariableSystem.HasValue('gora_bc_scope', 'all'), GetVariableSystem.HasValue('gora_bc_scope', MapListOption.AccessBuildingData.AccessState.GetIDString)), '1', '0'))]"
 			# 条件必须与下方 blockoverride "item" 中行的 visible 保持一致
 			# Must stay identical to the row's visible expression in blockoverride "item" below
 			on_start = "[GetVariableSystem.SetIf('gora_bc_pick', '0', Not(And( Or( MapListBuildingPanel.HasFilter('all'), Or( And( MapListBuildingPanel.HasFilter('domestic'), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self) ), And( MapListBuildingPanel.HasFilter('abroad'), Not(ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner, GetPlayer.Self)) ) ) ), And( Or( Not(GetVariableSystem.HasValue('show_only_incorporated', 'true')), MapListOption.GetBuildingData.GetState.IsIncorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_unincorporated', 'true')), MapListOption.GetBuildingData.GetState.IsUnincorporated ), And( Or( Not(GetVariableSystem.HasValue('show_only_vassals', 'true')), ObjectsEqual(MapListOption.GetBuildingData.GetState.GetOwner.GetOverlord, GetPlayer.Self) ), Or( Not(GetVariableSystem.HasValue('show_only_efficient', 'true')), GreaterThan_CFixedPoint( MapListOption.GetBuildingData.GetState.GetConstructionEfficiencyForBuildingType(MapListBuildingPanel.GetBuildingType), '(CFixedPoint)-0.01' ) ) ) ) ) )))]"
 			# 统计已加上这一级的地区 / count the states that already have this level
-			on_start = "[GetVariableSystem.SetIf('gora_bc_seen', Concatenate(GetVariableSystem.Get('gora_bc_seen'), 'x'), And(GetVariableSystem.HasValue('gora_bc_pick', '1'), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.GetBuildingData.GetState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_seen', Concatenate(GetVariableSystem.Get('gora_bc_seen'), 'x'), And(GetVariableSystem.HasValue('gora_bc_pick', '1'), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))))]"
 			on_start = "[GetVariableSystem.SetIf('gora_bc_peak', GetVariableSystem.Get('gora_bc_seen'), GetVariableSystem.HasValue('gora_bc_seen', Concatenate(GetVariableSystem.Get('gora_bc_peak'), 'x')))]"
-			on_start = "[GetVariableSystem.SetIf('gora_bc_pick', '0', Or3(GetVariableSystem.HasValue('gora_bc_used', GetVariableSystem.Get('gora_bc_cap')), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.GetBuildingData.GetState.GetIDString), GetVariableSystem.Get('gora_bc_tag')), Not(MapListOption.CanClick)))]"
+			on_start = "[GetVariableSystem.SetIf('gora_bc_pick', '0', Or3(GetVariableSystem.HasValue('gora_bc_used', GetVariableSystem.Get('gora_bc_cap')), GetVariableSystem.HasValue(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag')), Not(MapListOption.CanClick)))]"
 			on_start = "[GetVariableSystem.SetIf('gora_bc_used', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_used'))), GetVariableSystem.HasValue('gora_bc_pick', '1'))]"
 			on_start = "[PdxGuiWidget.FindChild('gora_bc_gate').TriggerAnimation(Select_CString(GetVariableSystem.HasValue('gora_bc_pick', '1'), 'gora_bc_exec', 'gora_bc_skip'))]"
 		}
@@ -363,7 +367,7 @@ types gora_map_list_panel {
 				duration = 0
 				alpha = 1
 				# 先记账，最后才提交原生指令 / book-keeping first, the native order last
-				on_start = "[GetVariableSystem.Set(Concatenate('gora_bc_done_', MapListOption.GetBuildingData.GetState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))]"
+				on_start = "[GetVariableSystem.Set(Concatenate('gora_bc_done_', MapListOption.AccessBuildingData.AccessState.GetIDString), GetVariableSystem.Get('gora_bc_tag'))]"
 				on_start = "[GetVariableSystem.Set('gora_bc_hit', '1')]"
 				on_start = "[GetVariableSystem.Set('gora_bc_n1', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n1'))))]"
 				on_start = "[GetVariableSystem.SetIf('gora_bc_n2', GetVariableSystem.Get(Concatenate('gora_bc_inc_', GetVariableSystem.Get('gora_bc_n2'))), GetVariableSystem.HasValue('gora_bc_n1', '0'))]"
@@ -1026,7 +1030,7 @@ types gora_map_list_panel {
 				# The 100-level button also uses the paced state machine (it used to fire
 				# 100 OnClicks in one frame); after starting, the list is unmounted under
 				# the cursor so the leave event may not fire, hence restoring right-click.
-				onclick = "[GetVariableSystem.SetIf('gora_bc_scope', MapListOption.GetBuildingData.GetState.GetIDString, Not(GetVariableSystem.Exists('gora_bc_run')))]"
+				onclick = "[GetVariableSystem.SetIf('gora_bc_scope', MapListOption.AccessBuildingData.AccessState.GetIDString, Not(GetVariableSystem.Exists('gora_bc_run')))]"
 				onclick = "[GetVariableSystem.SetIf('gora_bc_goal', '100', Not(GetVariableSystem.Exists('gora_bc_run')))]"
 				onclick = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('gora_bc_run'), 'gora_bc_none', 'gora_bc_start'))]"
 				onclick = "[SetCanOpenRightClickContextMenu( '(bool)yes' )]"
